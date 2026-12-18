@@ -75,6 +75,15 @@ body.large .letter{font-size:20px;line-height:1.75}
 #updateBar[hidden]{display:none}
 #updateBar button{min-height:48px;border:0;border-radius:10px;background:var(--terra);color:#fff;font-weight:700;padding:10px 18px;cursor:pointer}
 input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb894;border-radius:12px;background:#fff}
+
+.overdue{border:2px solid var(--danger)!important;background:#fdf0ec!important}
+.due{border:2px solid #d9a05b!important;background:#fdf6e7!important}
+.repeatwarn{background:#f7ead0;border:2px solid #d9a05b;border-radius:12px;padding:12px 14px;margin:14px 0}
+.qrwrap{margin-top:18px;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.qrwrap svg{width:150px;height:150px;background:#fff;border:1px solid var(--line);padding:6px}
+.qrwrap p{font-size:14px;margin:6px 0 0;max-width:320px}
+.statusline{font-weight:700}
+.seasonitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 @media print{
   body>*{display:none!important}
   #printArea{display:block!important;font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.55;color:#000}
@@ -83,6 +92,15 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
   /* Avery 5160: 30 labels, 1in x 2.625in, 3 across; sheet margins 0.5in top/bottom, 0.1875in sides */
   .label-sheet{display:grid;grid-template-columns:2.625in 2.625in 2.625in;column-gap:0.125in;row-gap:0;padding:0.5in 0.1875in;font-family:Arial,Helvetica,sans-serif}
   .mail-label{width:2.625in;height:1in;padding:0.12in 0.18in;white-space:pre-wrap;font-size:11pt;line-height:1.3;overflow:hidden;box-sizing:border-box}
+
+  .print-letter .qrwrap svg{width:1.5in;height:1.5in}
+  .walk-sheet{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;padding:0.45in;page-break-after:always}
+  .walk-sheet:last-child{page-break-after:auto}
+  .walk-sheet h2{font-size:16pt;margin:0 0 4pt}
+  .walk-sheet table{width:100%;border-collapse:collapse;margin-top:10pt}
+  .walk-sheet th,.walk-sheet td{border:1px solid #999;padding:5pt 4pt;text-align:left;vertical-align:top}
+  .walk-sheet th{font-size:8.5pt;text-transform:uppercase}
+  .walk-sheet .boxcell{text-align:center;font-size:13pt;width:0.42in}
   @page{margin:0}
 }
 </style>
@@ -100,10 +118,12 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
 <button class="tab" role="tab" data-panel="builder" aria-selected="false" data-i18n="tabBuilder">Notice Builder</button>
 <button class="tab" role="tab" data-panel="walk" aria-selected="false" data-i18n="tabWalk">Walk Checklist</button>
 <button class="tab" role="tab" data-panel="saved" aria-selected="false" data-i18n="tabSaved">Saved Notices</button>
+<button class="tab" role="tab" data-panel="followups" aria-selected="false" data-i18n="tabFollow">Follow-ups</button>
 <button class="tab" role="tab" data-panel="addresses" aria-selected="false" data-i18n="tabAddresses">Address Book</button>
 <button class="tab" role="tab" data-panel="batch" aria-selected="false" data-i18n="tabBatch">Batch &amp; Streets</button>
 <button class="tab" role="tab" data-panel="photo" aria-selected="false" data-i18n="tabPhoto">Photo Assist</button>
 <button class="tab" role="tab" data-panel="checker" aria-selected="false" data-i18n="tabChecker">Plain English</button>
+<button class="tab" role="tab" data-panel="seasonal" aria-selected="false" data-i18n="tabSeasonal">Seasonal</button>
 <button class="tab" role="tab" data-panel="help" aria-selected="false" data-i18n="tabHelp">How to Use</button>
 <button class="tab" role="tab" data-panel="settings" aria-selected="false" data-i18n="tabSettings">Settings</button>
 </div></nav>
@@ -129,6 +149,23 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
   <div class="cols">
   <div class="box">
     <h2>Build a courtesy notice</h2>
+
+    <label for="fKind">Letter type</label>
+    <select id="fKind">
+      <option value="courtesy">Friendly courtesy note</option>
+      <option value="second">Gentle second note (follow-up)</option>
+      <option value="thankyou">Thank-you note (no code line)</option>
+    </select>
+    <label for="fThanksPreset">Thank-you wording starter</label>
+    <select id="fThanksPreset">
+      <option value="">Choose a starter…</option>
+      <option value="yard">Great-looking yard</option>
+      <option value="neighborly">Neighborly help</option>
+      <option value="cleanup">Cleanup / improvement</option>
+    </select>
+    <label for="fFirstNote">First note date (second notes only)</label>
+    <input id="fFirstNote" type="date">
+    <div id="repeatBanner"></div>
     <label for="condSearch">Find a condition / city rule</label>
     <input id="condSearch" type="search" placeholder="Search confirmed rules…" autocomplete="off">
     <label for="condPick">Condition seen on the walk</label>
@@ -164,6 +201,21 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
       <option value="B">Option B — sent by the Board of Directors</option>
     </select>
 
+
+    <label class="toggle"><input type="checkbox" id="fIncludeQr" checked> Include QR code to the resident handbook rule</label>
+    <p class="hint" id="qrHint"></p>
+    <h3>Follow-up tracking (team only, never printed)</h3>
+    <label for="fStatus">Status</label>
+    <select id="fStatus">
+      <option value="draft">Draft</option><option value="sent">Sent</option>
+      <option value="rechecked-resolved">Rechecked — resolved</option>
+      <option value="still-there">Still there</option>
+      <option value="escalated-to-Alpha">Escalated to Alpha</option>
+    </select>
+    <label for="fSentDate">Sent date</label>
+    <input id="fSentDate" type="date">
+    <label for="fRecheckDate">Recheck date (defaults to sent + 14 days)</label>
+    <input id="fRecheckDate" type="date">
     <label for="fNotes">Team notes (never printed in the letter)</label>
     <textarea id="fNotes" style="min-height:64px" placeholder="Anything the team should remember about this stop"></textarea>
   </div>
@@ -218,9 +270,40 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
       <button class="act secondary" id="importBtn" type="button">Import JSON</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
+
+    <h3>Team handoff pack</h3>
+    <p class="warn"><b>Sensitive:</b> one file with the address book, saved notices, walk queue, follow-ups, and settings. Treat it like paper with addresses on it. Photos are excluded unless the box above is ticked.</p>
+    <div class="btnrow">
+      <button class="act secondary" id="handoffExportBtn" type="button">Export team handoff pack</button>
+      <button class="act secondary" id="handoffImportBtn" type="button">Import team handoff pack</button>
+      <input type="file" id="handoffFile" accept=".json,application/json" hidden>
+    </div>
+    <div id="handoffPreview"></div>
     <h3>Erase everything</h3>
     <div class="btnrow"><button class="act danger" id="clearAll" type="button">Clear all data on this device</button></div>
     <p class="hint">Clears saved notices, the walk queue, and settings from this browser. It cannot be undone. The address book is kept — clear it separately in the Address Book tab.</p>
+  </div>
+</section>
+
+
+<!-- FOLLOW-UPS -->
+<section class="panel" id="panel-followups">
+  <div class="box">
+    <h2>Follow-ups</h2>
+    <p class="hint">Saved notices that still need a recheck, soonest first. Overdue rechecks are outlined in red. Marking resolved keeps the record for repeat history — it does not delete anything.</p>
+    <div id="followList" style="margin-top:14px"></div>
+    <div class="empty" id="followEmpty">No follow-ups waiting. Save a notice and mark it Sent to start tracking.</div>
+  </div>
+</section>
+
+<!-- SEASONAL -->
+<section class="panel" id="panel-seasonal">
+  <div class="box">
+    <h2>Seasonal walk prompts</h2>
+    <p class="warn"><b>General guidance only — verify with the city schedule.</b> Bulk trash in Glendale is zone-based: check your zone's collection week before noting a pile. No exact city dates are promised here.</p>
+    <label for="seasonMonth">Month</label>
+    <select id="seasonMonth"></select>
+    <div id="seasonList" style="margin-top:14px"></div>
   </div>
 </section>
 
@@ -295,6 +378,9 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
     <p>If the team lead shares this toolset as a hosted link: on <b>Android Chrome</b>, open the link, tap the ⋮ menu, then <b>Install app</b> / <b>Add to Home screen</b>. On <b>iPhone Safari</b>, open the link, tap <b>Share</b>, then <b>Add to Home Screen</b>. It then opens full-screen and works offline; when a new version is ready, the toolset shows an <b>Update now</b> bar — tap it when convenient. If you received this as a single file instead, just open the file in your browser; everything except home-screen install works the same.</p>
     <h3>Batch, streets, photo &amp; plain English</h3>
     <p><b>Batch &amp; Streets</b> prints every saved draft and queued stop (one letter per page), Avery 5160 mailing labels, and a copyable envelope list, plus a street-by-street route order with repeat-address counts from this device. <b>Photo Assist</b> keeps photos on this device, suggests conditions from keywords you tap, and always needs a person to confirm. <b>Plain English</b> checks tone and readability offline. Use the <b>Español / English</b> and <b>Large print</b> buttons at the top any time — your choice is remembered on this device.</p>
+
+    <h3>Follow-ups, repeats, thank-yous &amp; handoff</h3>
+    <p>Mark a saved notice <b>Sent</b> and it lands in <b>Follow-ups</b> with a recheck date 14 days out; overdue rechecks are outlined in red. From there you can mark it resolved, still there, escalated to Alpha, or start a gentle second note that references the first. If a lot or address has prior notes, the builder shows a repeat-history banner for the team only — never in the letter. <b>Thank-you notes</b> use the same builder with no code line. The <b>team handoff pack</b> in Saved Notices moves the address book, notices, walk queue, follow-ups, and settings to another device in one warned export; import previews counts and asks merge or replace. <b>Seasonal</b> prompts are general guidance — bulk trash is zone-based, so check your zone. Printable walk sheets live in Batch &amp; Streets.</p>
     <h3>Privacy</h3>
     <p>Everything you type — addresses included — stays in this browser on this device. Nothing is sent anywhere. Exported files do contain addresses, so handle them carefully, and use <b>Clear all data</b> when a device changes hands.</p>
     <h3>Address book &amp; lot numbers</h3>
@@ -313,6 +399,10 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
     <input id="sClubhouse" type="text">
     <label for="sCompliance">City Code Compliance phone</label>
     <input id="sCompliance" type="tel">
+
+    <label for="sHandbook">Resident handbook web address (for the letter QR code)</label>
+    <input id="sHandbook" type="text" autocomplete="off" placeholder="Leave blank = no QR code on letters">
+    <p class="hint">When set, letters can carry a QR code to this address with the rule section added, so a resident can scan and read that rule in plain English. Blank means no QR is printed.</p>
     <h3>Sender — Option A (management company)</h3>
     <label for="sSenderAOrg">Management company line</label>
     <input id="sSenderAOrg" type="text">
@@ -342,6 +432,16 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
       <button class="act secondary" id="copyEnvelopesBtn" type="button" data-i18n="copyEnvelopes">Copy envelope-address list</button>
     </div>
     <p class="hint" data-i18n="labelsHint">Labels: Avery 5160 layout — 30 labels per sheet, 1″ × 2⅝″. Print at 100% scale, no “fit to page.” Test on plain paper first.</p>
+
+    <h3>Printable walk sheets</h3>
+    <p class="hint">Paper checklist, street by street, from the address book on this device — or type blank street names (one per line) for a sheet with empty address rows. Checkboxes cover the common conditions.</p>
+    <label for="sheetDate">Walk date</label>
+    <input id="sheetDate" type="date">
+    <label for="sheetTeam">Team / walkers</label>
+    <input id="sheetTeam" type="text" autocomplete="off" placeholder="Names">
+    <label for="sheetStreets">Blank streets (optional, one per line — overrides address book)</label>
+    <textarea id="sheetStreets" style="min-height:64px" placeholder="W Golden Ln&#10;N Saguaro Ave"></textarea>
+    <div class="btnrow"><button class="act secondary" id="printSheetsBtn" type="button">Print walk sheets</button></div>
     <h3 data-i18n="streetTitle">Street view — route order</h3>
     <p class="hint" data-i18n="streetHint">Stops grouped by street, then house number. Repeat counts come only from saved drafts on this device. No map, no outside lookup.</p>
     <div id="streetView"></div>
@@ -424,7 +524,8 @@ const DEFAULT_SETTINGS={
   senderAOrg:CONFIG.senderA.orgLine,
   senderAContact:CONFIG.senderA.contactLine,
   senderBName:CONFIG.senderB.signOffLine,
-  senderBEmail:CONFIG.senderB.email
+  senderBEmail:CONFIG.senderB.email,
+  handbookUrl:""
 };
 /* ---- Spanish code text (plain, respectful; section numbers/citations unchanged).
    Aligned by index with CODES. Native-speaker review required before February use. ---- */
@@ -486,18 +587,30 @@ function buildLetter(n,s,lang){
   if(n.rented){L.push("");L.push((es?"Copia para: Residente, ":"Copy to: Resident, ")+(n.propertyAddress||(es?"[Dirección de la propiedad]":"[Property address]")));}
   else if(n.propertyAddress){L.push("");L.push((es?"Propiedad: ":"Property: ")+n.propertyAddress);}
   if(n.lot&&n.includeLot!==false){L.push((es?"Lote ":"Lot ")+n.lot);}
-  L.push("");L.push(es?"Una nota amistosa de cortesía":"A Friendly Courtesy Note");L.push("");
+  const kind=n.kind||"courtesy";
+  L.push("");L.push(kind==="thankyou"?(es?"¡Gracias, vecino!":"Thank You, Neighbor!"):(es?"Una nota amistosa de cortesía":"A Friendly Courtesy Note"));L.push("");
   L.push(es?"Estimado vecino o vecina:":"Dear Neighbor,");L.push("");
-  L.push(es?"Esta es una nota amistosa de cortesía de su asociación de propietarios. No es un aviso de infracción, y ninguna multa u otra acción resultará de ella.":"This is a friendly courtesy note from your homeowners' association. It is not a violation notice, and no fine or other action will follow from it.");
+  if(kind==="thankyou"){
+    L.push(es?"Solo queríamos decir gracias. Vecinos como usted hacen de este un gran lugar para vivir, y lo notamos.":"We just wanted to say thank you. Neighbors like you make this a great place to live, and we noticed.");
+  }else if(kind==="second"){
+    const first=formatDate(n.firstNoteDate||n.sentDate||"",lang);
+    L.push(es?("Le escribimos de nuevo con amabilidad sobre nuestra nota amistosa de cortesía del "+first+". Sigue sin ser un aviso de infracción, y ninguna multa u otra acción resultará de ella — solo queríamos dar seguimiento.") : ("We are following up gently on our friendly courtesy note of "+first+". It is still not a violation notice, and no fine or other action will follow from it — we just wanted to check in."));
+  }else{
+    L.push(es?"Esta es una nota amistosa de cortesía de su asociación de propietarios. No es un aviso de infracción, y ninguna multa u otra acción resultará de ella.":"This is a friendly courtesy note from your homeowners' association. It is not a violation notice, and no fine or other action will follow from it.");
+  }
   L.push("");
-  L.push(es?"Durante una caminata reciente por el vecindario, notamos lo siguiente en su hogar:":"During a recent walk through the neighborhood, we noticed the following at your home:");
+  L.push(kind==="thankyou"?(es?"Esto es lo que apreciamos:":"Here is what we appreciated:"):(kind==="second"?(es?"En una caminata reciente, todavía notamos lo siguiente en su hogar:":"On a recent walk, we still noticed the following at your home:"):(es?"Durante una caminata reciente por el vecindario, notamos lo siguiente en su hogar:":"During a recent walk through the neighborhood, we noticed the following at your home:")));
   L.push("");L.push(n.condition||(es?"[La condición, en palabras sencillas.]":"[The condition, in plain words.]"));
-  if(n.includeCode&&n.code){L.push("");L.push((es?"La regla de la Ciudad que aplica: ":"The City rule that applies: ")+letterLine(n.code,lang));}
-  L.push("");
-  L.push(es?("Si desea saber más sobre las reglas de la Ciudad, Cumplimiento de Códigos de Glendale puede ayudarle al "+s.compliancePhone+"."):("If you'd like to know more about the City's rules, Glendale Code Compliance can help at "+s.compliancePhone+"."));
+  if(kind!=="thankyou"&&n.includeCode&&n.code){L.push("");L.push((es?"La regla de la Ciudad que aplica: ":"The City rule that applies: ")+letterLine(n.code,lang));}
+  if(kind!=="thankyou"){
+    L.push("");
+    L.push(es?("Si desea saber más sobre las reglas de la Ciudad, Cumplimiento de Códigos de Glendale puede ayudarle al "+s.compliancePhone+"."):("If you'd like to know more about the City's rules, Glendale Code Compliance can help at "+s.compliancePhone+"."));
+    const qr=qrUrlForNotice(n,s);
+    if(qr){L.push("");L.push(qrCaption(lang));L.push(qr);}
+  }
   if(n.rented){L.push("");L.push(es?"Esta nota se ha enviado tanto al propietario como al residente de este hogar, para que todos tengan la misma información.":"This note has been sent to both the owner and the resident of this home, so everyone has the same information.");}
   L.push("");
-  L.push(es?"Si ya se encargó de esto, gracias, y por favor ignore esta nota. Apreciamos todo lo que nuestros vecinos hacen para mantener nuestro vecindario como un gran lugar para vivir.":"If you have already taken care of it, thank you, and please disregard this note. We appreciate everything our neighbors do to keep our neighborhood a great place to live.");
+  L.push(kind==="thankyou"?(es?"Gracias por cuidar su hogar y nuestro vecindario.":"Thank you for caring for your home and our neighborhood."):(es?"Si ya se encargó de esto, gracias, y por favor ignore esta nota. Apreciamos todo lo que nuestros vecinos hacen para mantener nuestro vecindario como un gran lugar para vivir.":"If you have already taken care of it, thank you, and please disregard this note. We appreciate everything our neighbors do to keep our neighborhood a great place to live."));
   L.push("");L.push(es?"Con aprecio,":"Warm regards,");
   if(n.sender==="B"){L.push(s.senderBName);L.push(s.community);L.push(s.senderBEmail);}
   else{L.push(s.community);L.push(s.senderAOrg);L.push(s.senderAContact);}
@@ -508,7 +621,7 @@ function noticeFromStop(stop,date){
   const c=CODES[stop.codeIndex];
   return{date:date||"",lot:stop.lot||"",includeLot:true,ownerName:stop.ownerName||"",ownerAddress:stop.ownerAddress||"",propertyAddress:stop.address||"",rented:!!stop.rented,sender:"A",
     condition:c?c.walk_example:"",includeCode:!!(c&&c.confirmed),
-    code:(c&&c.confirmed)?{section:c.section,title:c.title,summary:c.summary}:null,notes:stop.notes||""};
+    code:(c&&c.confirmed)?{section:c.section,title:c.title,summary:c.summary}:null,notes:stop.notes||"",kind:"courtesy",status:"draft",sentDate:"",recheckDate:"",includeQr:true};
 }
 function batchLetters(notices,settings,lang){return notices.map(n=>buildLetter(n,settings,lang));}
 function envelopeLines(notices){
@@ -700,7 +813,127 @@ const SAMPLE_ADDRESS_CSV="lot,property_address,owner_name,owner_mailing,renter,r
 "DEMO-3,\"3 Demo Saguaro Court, Sunset Palms (fictional)\",\"Demo Owner Three (fictional)\",\"3 Demo Saguaro Court, Sunset Palms (fictional)\",no,\n";
 function demoAddressEntries(){return mapAddressRows(parseCSV(SAMPLE_ADDRESS_CSV)).entries.map(e=>Object.assign({},e,{demo:true}));}
 
-if(typeof module!=="undefined"&&module.exports){module.exports={parseCSV,mapAddressRows,parseRented,addressBookSearch,entryToNoticeFields,addressBookToCSV,SAMPLE_ADDRESS_CSV,demoAddressEntries,normalizeHeader,CODES,CONFIG,ES_CODES,DEFAULT_SETTINGS,letterLine,buildLetter,formatDate,noticeFromStop,batchLetters,envelopeLines,mailingLabels,parseAddress,sortByStreet,groupByStreet,repeatCounts,checkPlainEnglish,softenText,suggestCodesForKeywords,localizedCode};}
+
+/* ---- Follow-up tracking / repeat history (pure) ---- */
+const NOTICE_STATUSES=["draft","sent","rechecked-resolved","still-there","escalated-to-Alpha"];
+function addDaysISO(iso,days){
+  const base=/^\d{4}-\d{2}-\d{2}$/.test(iso||"")?iso:new Date().toISOString().slice(0,10);
+  const d=new Date(base+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+days);
+  return d.toISOString().slice(0,10);
+}
+function normalizeNotice(n,today){
+  const out=Object.assign({kind:"courtesy",status:"draft",sentDate:"",recheckDate:"",firstNoteDate:"",includeQr:true},n||{});
+  if(!NOTICE_STATUSES.includes(out.status))out.status="draft";
+  if(out.status==="sent"&&!out.sentDate)out.sentDate=out.date||today||new Date().toISOString().slice(0,10);
+  if((out.status==="sent"||out.status==="still-there")&&!out.recheckDate)out.recheckDate=addDaysISO(out.sentDate||out.date||today,14);
+  return out;
+}
+function followUpList(notices,today){
+  const t=today||new Date().toISOString().slice(0,10);
+  return (notices||[]).map(n=>normalizeNotice(n,t))
+    .filter(n=>n.status==="sent"||n.status==="still-there")
+    .map(n=>Object.assign({},n,{overdue:!!(n.recheckDate&&n.recheckDate<t),dueToday:n.recheckDate===t}))
+    .sort((a,b)=>String(a.recheckDate||"9999").localeCompare(String(b.recheckDate||"9999")));
+}
+function normKey(v){return String(v||"").trim().toLowerCase().replace(/\s+/g," ");}
+function repeatHistory(notices,current){
+  const cur=current||{};
+  const lot=normKey(cur.lot),addr=normKey(cur.propertyAddress);
+  const section=cur.code?normKey(cur.code.section):"";
+  const cond=normKey(cur.condition);
+  const prior=(notices||[]).filter(n=>{
+    if(cur.id&&n.id===cur.id)return false;
+    if((n.kind||"courtesy")==="thankyou")return false;
+    if(lot&&normKey(n.lot)===lot)return true;
+    return !!(addr&&normKey(n.propertyAddress)===addr);
+  }).sort((a,b)=>String(a.sentDate||a.date||"").localeCompare(String(b.sentDate||b.date||"")));
+  const sameCondition=prior.filter(n=>section?(n.code&&normKey(n.code.section)===section):(cond&&normKey(n.condition)===cond));
+  const year=String(cur.date||new Date().toISOString().slice(0,10)).slice(0,4);
+  const thisYear=sameCondition.filter(n=>String(n.sentDate||n.date||"").slice(0,4)===year);
+  return{prior,sameCondition,thisYear,total:prior.length,sameCount:sameCondition.length,
+    ordinal:sameCondition.length+1,lot:cur.lot||"",address:cur.propertyAddress||"",
+    escalate:sameCondition.length>=2};
+}
+function ordinalWord(n){return n===1?"1st":n===2?"2nd":n===3?"3rd":n+"th";}
+/* ---- QR to resident handbook (pure) ---- */
+function qrUrlForNotice(n,s){
+  const base=String((s&&s.handbookUrl)||"").trim();
+  if(!base||!n||n.includeQr===false||(n.kind||"courtesy")==="thankyou"||!n.code||!n.code.section)return "";
+  return base+(base.includes("?")?"&":"?")+"code="+encodeURIComponent(n.code.section);
+}
+function qrCaption(lang){
+  return lang==="es"?"Escanee para leer esta regla en lenguaje sencillo:":"Scan to read this rule in plain English:";
+}
+/* QR encoder core: qrcodejs / Kazuhiko Arase QRCode for JavaScript, MIT License.
+   Bundled locally (drawing layer removed) so letters make no third-party requests. */
+const QRCore=(()=>{function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]]
+;return{make:function(text){var q=new b(r(text,d.M),d.M);q.addData(text);q.make();var rows=[];for(var i=0;i<q.getModuleCount();i++){var row=[];for(var j=0;j<q.getModuleCount();j++)row.push(q.isDark(i,j)?1:0);rows.push(row);}return rows;}};})();
+function qrMatrix(text){return QRCore.make(String(text||""));}
+function qrSvg(text){
+  const m=qrMatrix(text),n=m.length;let d="";
+  m.forEach((row,y)=>row.forEach((v,x)=>{if(v)d+="M"+x+" "+y+"h1v1h-1z";}));
+  return '<svg viewBox="-2 -2 '+(n+4)+" "+(n+4)+'" role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg"><rect x="-2" y="-2" width="'+(n+4)+'" height="'+(n+4)+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}
+/* ---- Printable walk sheets (pure) ---- */
+const WALK_SHEET_CONDITIONS=["Weeds","Bulk trash","Containers","Vehicle / RV","Fence / wall","Pool","Other"];
+function walkSheetGroups(entries,blankStreets){
+  const blanks=(blankStreets||[]).map(x=>String(x).trim()).filter(Boolean);
+  if(blanks.length)return blanks.map(street=>({street,rows:Array.from({length:12},()=>({lot:"",propertyAddress:"",ownerName:""}))}));
+  return groupByStreet(entries||[],e=>e.propertyAddress||"").map(g=>({street:g.street,rows:g.items}));
+}
+/* ---- Seasonal prompts (pure; general guidance, verify with city) ---- */
+const SEASONAL=[
+["Bulk trash: check your zone week before noting piles.","Post-holiday boxes and trees: keep sidewalks clear.","Weeds after winter rain: early trim is easier."],
+["Bulk trash: check your zone week.","Weeds and grass height as growth picks up.","Palm fronds: look for heavy dead skirts."],
+["Weed season: front yards and sidewalk cracks.","Palm fronds before wind season.","Pool gates and latches before swim season."],
+["Weeds and overgrown landscaping.","Pool water and barriers as pools open.","Bulk trash: check your zone week."],
+["Pool season: green water, gates, latches.","Palm fronds and tree limbs over sidewalks.","Containers and outdoor storage in view."],
+["Pool season checks: barriers, gates, stagnant water.","Weeds in gravel and curb cracks.","Shade structures and outdoor storage."],
+["Monsoon debris: limbs, loose items, drainage.","Stagnant water after storms (mosquitoes).","Pool condition after storms."],
+["Monsoon cleanup: bulk piles only in your zone week.","Weeds after rain.","Palm fronds after wind."],
+["Weeds and landscaping as heat eases.","Pool barriers and water condition.","Bulk trash: check your zone week."],
+["Holiday decorations coming: cords off sidewalks.","Weeds and tree limbs over sidewalks.","Containers and storage creep."],
+["Holiday lights: keep sidewalks and driveways clear.","Bulk trash: check your zone week.","Leaf and debris piles: bag loose material."],
+["Holiday lights and decorations: clear passage.","Post-holiday bulk: check your zone week.","Palm fronds and dead landscaping."]];
+function seasonalPrompts(month){
+  const m=Math.min(12,Math.max(1,Number(month)||1));
+  return{month:m,items:SEASONAL[m-1].slice(),note:"General guidance only — verify with the city schedule. Bulk trash is zone-based: check your zone."};
+}
+/* ---- Team handoff pack (pure) ---- */
+function makeHandoff(state,includePhotos){
+  const notices=(state.notices||[]).map(n=>{const c=Object.assign({},n);if(!includePhotos)delete c.photo;return c;});
+  return{type:"courtesy-toolset-handoff",version:1,exportedAt:new Date().toISOString(),
+    addressBook:state.addressBook||[],notices,walkQueue:state.walkQueue||[],settings:state.settings||{}};
+}
+function handoffCounts(pack){
+  return{addressBook:(pack.addressBook||[]).length,notices:(pack.notices||[]).length,
+    walkQueue:(pack.walkQueue||[]).length,followUps:followUpList(pack.notices||[]).length};
+}
+function mergeHandoff(current,pack,mode){
+  if(mode==="replace"){
+    return{state:{addressBook:(pack.addressBook||[]).slice(),notices:(pack.notices||[]).map(n=>normalizeNotice(n)),
+      walkQueue:(pack.walkQueue||[]).slice(),settings:Object.assign({},current.settings||{},pack.settings||{})},
+      added:handoffCounts(pack)};
+  }
+  const addrKey=e=>[normKey(e.lot),normKey(e.propertyAddress),normKey(e.ownerName)].join("|");
+  const addressBook=(current.addressBook||[]).slice();const seen=new Set(addressBook.map(addrKey));let addedAddr=0;
+  (pack.addressBook||[]).forEach(e=>{if(!seen.has(addrKey(e))){seen.add(addrKey(e));addressBook.push(e);addedAddr++;}});
+  const notices=(current.notices||[]).slice();const ids=new Set(notices.map(n=>n.id));let addedNotices=0;
+  (pack.notices||[]).forEach(n=>{const c=normalizeNotice(n);if(!c.id||ids.has(c.id))c.id="n"+Date.now()+"-h"+addedNotices;ids.add(c.id);notices.push(c);addedNotices++;});
+  const walkQueue=(current.walkQueue||[]).slice();const wseen=new Set(walkQueue.map(w=>JSON.stringify(w)));let addedWalk=0;
+  (pack.walkQueue||[]).forEach(w=>{const k=JSON.stringify(w);if(!wseen.has(k)){wseen.add(k);walkQueue.push(w);addedWalk++;}});
+  return{state:{addressBook,notices,walkQueue,settings:current.settings||{}},
+    added:{addressBook:addedAddr,notices:addedNotices,walkQueue:addedWalk,followUps:followUpList(notices).length}};
+}
+const THANKS_PRESETS={
+  yard:{en:"Your yard looks great — trimmed, tidy, and welcoming. It lifts the whole street, and we wanted you to know it is noticed and appreciated.",
+        es:"Su patio se ve excelente — recortado, ordenado y acogedor. Mejora toda la calle, y queríamos que supiera que se nota y se aprecia."},
+  neighborly:{en:"Thank you for being such a neighborly presence on our street. The little kindnesses add up, and they make this neighborhood feel like a community.",
+        es:"Gracias por ser una presencia tan amable en nuestra calle. Las pequeñas amabilidades se suman y hacen que este vecindario se sienta como una comunidad."},
+  cleanup:{en:"Thank you for the cleanup and care you have put into your home. The improvement shows, and the whole neighborhood benefits from it.",
+        es:"Gracias por la limpieza y el cuidado que ha puesto en su hogar. La mejora se nota, y todo el vecindario se beneficia."}};
+
+if(typeof module!=="undefined"&&module.exports){module.exports={parseCSV,mapAddressRows,parseRented,addressBookSearch,entryToNoticeFields,addressBookToCSV,SAMPLE_ADDRESS_CSV,demoAddressEntries,normalizeHeader,CODES,CONFIG,ES_CODES,DEFAULT_SETTINGS,letterLine,buildLetter,formatDate,noticeFromStop,batchLetters,envelopeLines,mailingLabels,parseAddress,sortByStreet,groupByStreet,repeatCounts,checkPlainEnglish,softenText,suggestCodesForKeywords,localizedCode,NOTICE_STATUSES,addDaysISO,normalizeNotice,followUpList,repeatHistory,ordinalWord,qrUrlForNotice,qrCaption,qrMatrix,qrSvg,WALK_SHEET_CONDITIONS,walkSheetGroups,SEASONAL,seasonalPrompts,makeHandoff,handoffCounts,mergeHandoff,THANKS_PRESETS};}
 
 if(typeof document!=="undefined"){
 const $=id=>document.getElementById(id);
@@ -802,6 +1035,7 @@ function renderCondPick(){
 }
 function loadCondition(c,extra){
   current.code=c;
+  if(!extra||!extra.keepKind){$("fKind").value="courtesy";$("fStatus").value="draft";$("fSentDate").value="";$("fRecheckDate").value="";$("fFirstNote").value="";}
   $("fCondition").value=localizedCode(c,prefs.lang).walk_example;
   $("fIncludeCode").checked=true;
   if(extra){
@@ -834,20 +1068,69 @@ function readNotice(){
     condition:$("fCondition").value.trim(),
     includeCode:$("fIncludeCode").checked&&!!current.code,
     code:current.code?{section:current.code.section,title:current.code.title,summary:current.code.summary}:null,
-    notes:$("fNotes").value.trim()
+    notes:$("fNotes").value.trim(),
+    kind:$("fKind").value,firstNoteDate:$("fFirstNote").value,
+    includeQr:$("fIncludeQr").checked,status:$("fStatus").value,
+    sentDate:$("fSentDate").value,recheckDate:$("fRecheckDate").value
   };
+}
+function escHtml(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function letterNode(n,cls){
+  const d=document.createElement("div");d.className=cls;
+  d.textContent=buildLetter(n,settings,prefs.lang);
+  const url=qrUrlForNotice(n,settings);
+  if(url){
+    const w=document.createElement("div");w.className="qrwrap";
+    w.innerHTML=qrSvg(url);
+    const cap=document.createElement("p");cap.textContent=qrCaption(prefs.lang)+" "+url;w.appendChild(cap);
+    d.appendChild(w);
+  }
+  return d;
+}
+function renderRepeatBanner(n){
+  const box=$("repeatBanner");box.innerHTML="";
+  if((n.kind||"courtesy")==="thankyou"||(!n.lot&&!n.propertyAddress))return;
+  const h=repeatHistory(notices,n);
+  if(!h.total)return;
+  const d=document.createElement("div");d.className="repeatwarn";
+  const where=n.lot?("Lot "+n.lot):n.propertyAddress;
+  let text="Team only — repeat history: "+h.total+" prior note(s) for "+where;
+  if(h.sameCount)text+="; this would be the "+ordinalWord(h.ordinal)+" note this year for this condition ("+h.thisYear.length+" already this year).";
+  if(h.escalate)text+=" Consider whether courtesy is still working, or whether this should go to Alpha instead of another note.";
+  d.textContent=text;
+  const ul=document.createElement("ul");
+  h.prior.slice(-5).forEach(x=>{const li=document.createElement("li");
+    li.textContent=formatDate(x.sentDate||x.date)+" · "+(x.code?"§ "+x.code.section+" "+x.code.title:"No code line")+" · "+(x.status||"draft");
+    ul.appendChild(li);});
+  d.appendChild(ul);box.appendChild(d);
 }
 function updateLetter(){
   const n=readNotice();
-  $("letterPreview").textContent=buildLetter(n,settings,prefs.lang);
+  const prev=$("letterPreview");prev.innerHTML="";prev.appendChild(letterNode(n,""));
   $("codeLineHint").textContent=current.code
     ?"Code line: "+letterLine(current.code,prefs.lang)
     :"No code picked yet — the letter works fine without one.";
+  const url=qrUrlForNotice(n,settings);
+  $("qrHint").textContent=!settings.handbookUrl
+    ?"No QR yet: add the resident handbook web address in Settings. Blank there means no QR on letters."
+    :(url?"QR will print on this letter, pointing to: "+url:"QR needs a confirmed code picked and the box ticked (thank-you notes never carry one).");
+  renderRepeatBanner(n);
 }
-["fCondition","fDate","fOwner","fOwnerAddr","fProperty","fLot","fNotes"].forEach(id=>$(id).addEventListener("input",updateLetter));
-["fRented","fSender","fIncludeCode","fIncludeLot"].forEach(id=>$(id).addEventListener("change",updateLetter));
+["fCondition","fDate","fOwner","fOwnerAddr","fProperty","fLot","fNotes","fFirstNote","fSentDate","fRecheckDate"].forEach(id=>$(id).addEventListener("input",updateLetter));
+["fRented","fSender","fIncludeCode","fIncludeLot","fKind","fStatus","fIncludeQr"].forEach(id=>$(id).addEventListener("change",updateLetter));
+$("fThanksPreset").addEventListener("change",()=>{
+  const preset=THANKS_PRESETS[$("fThanksPreset").value];if(!preset)return;
+  $("fKind").value="thankyou";$("fCondition").value=preset[prefs.lang]||preset.en;updateLetter();
+});
+$("fStatus").addEventListener("change",()=>{
+  if($("fStatus").value==="sent"){
+    if(!$("fSentDate").value)$("fSentDate").value=$("fDate").value||new Date().toISOString().slice(0,10);
+    if(!$("fRecheckDate").value)$("fRecheckDate").value=addDaysISO($("fSentDate").value,14);
+  }
+  updateLetter();
+});
 $("printBtn").onclick=()=>{
-  $("printArea").innerHTML="";const pd=document.createElement("div");pd.className="print-letter";pd.textContent=buildLetter(readNotice(),settings,prefs.lang);$("printArea").appendChild(pd);
+  $("printArea").innerHTML="";$("printArea").appendChild(letterNode(readNotice(),"print-letter"));
   window.print();
 };
 $("copyLetter").onclick=()=>copyText(buildLetter(readNotice(),settings,prefs.lang),"Letter copied");
@@ -860,19 +1143,20 @@ $("downloadLetter").onclick=()=>{
   toast("Letter downloaded");
 };
 $("saveNotice").onclick=()=>{
-  const n=readNotice();
+  const n=normalizeNotice(readNotice());
   if(typeof pendingPhoto!=="undefined"&&pendingPhoto){n.photo=pendingPhoto;pendingPhoto=null;}
   n.savedAt=new Date().toISOString();
   if(n.id){const i=notices.findIndex(x=>x.id===n.id);if(i>=0)notices[i]=n;else notices.unshift(n);}
   else{n.id="n"+Date.now();current.id=n.id;notices.unshift(n);}
-  lsSet(LS.notices,notices);renderSaved();
-  toast("Draft saved on this device");
+  lsSet(LS.notices,notices);renderSaved();renderFollowUps();updateLetter();
+  toast("Saved on this device — status: "+n.status);
 };
 $("newNotice").onclick=()=>{
   current={id:null,code:null};
   ["fCondition","fOwner","fOwnerAddr","fProperty","fLot","fAddrSearch","fNotes"].forEach(id=>$(id).value="");$("builderAddrResults").innerHTML="";
-  $("fRented").checked=false;$("fIncludeCode").checked=true;$("fIncludeLot").checked=true;
-  $("fDate").value=new Date().toISOString().slice(0,10);
+  $("fRented").checked=false;$("fIncludeCode").checked=true;$("fIncludeLot").checked=true;$("fIncludeQr").checked=true;
+  $("fKind").value="courtesy";$("fThanksPreset").value="";$("fFirstNote").value="";$("fStatus").value="draft";$("fSentDate").value="";$("fRecheckDate").value="";
+  $("fDate").value=new Date().toISOString().slice(0,10);$("sheetDate").value=$("fDate").value;
   updateLetter();toast("New notice started");
 };
 
@@ -948,14 +1232,15 @@ function renderSaved(){
     const title=document.createElement("b");
     title.textContent=(n.propertyAddress||n.ownerName||"Untitled notice")+" — "+formatDate(n.date);
     const sub=document.createElement("span");
-    sub.textContent=(n.lot?"Lot "+n.lot+" · ":"")+(n.code?"§ "+n.code.section+" "+n.code.title+" · ":"No code line · ")+(n.rented?"Rented copy · ":"")+"tap to reopen";
+    const nn=normalizeNotice(n);
+    sub.textContent=(n.lot?"Lot "+n.lot+" · ":"")+((n.kind==="thankyou")?"Thank-you · ":(n.code?"§ "+n.code.section+" "+n.code.title+" · ":"No code line · "))+(n.rented?"Rented copy · ":"")+"status: "+nn.status+(nn.recheckDate&&nn.status!=="rechecked-resolved"?" · recheck "+formatDate(nn.recheckDate):"")+" · tap to reopen";
     b.appendChild(title);b.appendChild(sub);
     b.onclick=()=>openNotice(n);
     const del=document.createElement("button");del.className="act danger";del.textContent="Delete this draft";
     del.style.marginBottom="14px";
     del.onclick=()=>{
       if(!confirm("Delete this saved draft?"))return;
-      notices=notices.filter(x=>x.id!==n.id);lsSet(LS.notices,notices);renderSaved();toast("Draft deleted");
+      notices=notices.filter(x=>x.id!==n.id);lsSet(LS.notices,notices);renderSaved();renderFollowUps();toast("Draft deleted");
     };
     wrap.appendChild(b);wrap.appendChild(del);box.appendChild(wrap);
   });
@@ -973,6 +1258,10 @@ function openNotice(n){
   $("fCondition").value=n.condition||"";
   $("fIncludeCode").checked=!!n.includeCode;
   $("fNotes").value=n.notes||"";
+  const nn=normalizeNotice(n);
+  $("fKind").value=nn.kind||"courtesy";$("fFirstNote").value=nn.firstNoteDate||"";
+  $("fIncludeQr").checked=nn.includeQr!==false;$("fStatus").value=nn.status||"draft";
+  $("fSentDate").value=nn.sentDate||"";$("fRecheckDate").value=nn.recheckDate||"";
   updateLetter();showPanel("builder");
 }
 $("exportBtn").onclick=()=>{
@@ -997,7 +1286,7 @@ $("importFile").addEventListener("change",e=>{
           notices.unshift(n);added++;
         }
       });
-      lsSet(LS.notices,notices);renderSaved();
+      notices=notices.map(x=>normalizeNotice(x));lsSet(LS.notices,notices);renderSaved();renderFollowUps();
       toast("Imported "+added+" draft"+(added===1?"":"s"));
     }catch(err){toast("That file could not be imported");}
     e.target.value="";
@@ -1008,7 +1297,7 @@ $("clearAll").onclick=()=>{
   notices=[];walkQueue=[];settings=Object.assign({},DEFAULT_SETTINGS);
   [LS.notices,LS.walk,LS.settings].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   current={id:null,code:null};
-  renderSaved();renderQueue();fillSettings();updateLetter();
+  renderSaved();renderQueue();renderFollowUps();fillSettings();updateLetter();
   toast("All data cleared from this device");
 };
 
@@ -1021,6 +1310,7 @@ function fillSettings(){
   $("sSenderAContact").value=settings.senderAContact;
   $("sSenderBName").value=settings.senderBName;
   $("sSenderBEmail").value=settings.senderBEmail;
+  $("sHandbook").value=settings.handbookUrl||"";
   $("footPhone").textContent=settings.compliancePhone;
 }
 $("saveSettings").onclick=()=>{
@@ -1031,7 +1321,8 @@ $("saveSettings").onclick=()=>{
     senderAOrg:$("sSenderAOrg").value.trim(),
     senderAContact:$("sSenderAContact").value.trim(),
     senderBName:$("sSenderBName").value.trim(),
-    senderBEmail:$("sSenderBEmail").value.trim()
+    senderBEmail:$("sSenderBEmail").value.trim(),
+    handbookUrl:$("sHandbook").value.trim()
   };
   lsSet(LS.settings,settings);fillSettings();updateLetter();
   toast("Settings saved on this device");
@@ -1045,7 +1336,7 @@ $("resetSettings").onclick=()=>{
 /* ---- Preferences: language + large print (persisted) ---- */
 let prefs=Object.assign({lang:"en",large:false},lsGet("courtesyToolset.prefs.v1",{}));
 const STRINGS={
-en:{tabAddresses:"Address Book",lotNumber:"Lot number (optional)",includeLot:"Show lot line in the letter address block",addrQuickSearch:"Address book lookup (lot, address, or owner)",addrTitle:"Local address book",addrPrivacy:"Private by design: the address book lives only in this browser on this device and never leaves it. The public app ships empty — your team loads its own list here. Nothing is uploaded, synced, or tracked.",addrExportWarn:"Heads up: an exported address book contains lot numbers, owner names, and addresses. Treat it like a sheet of paper with addresses on it — only share it with team members who need it.",addrSearch:"Search by lot, address, or owner — tap a result to fill the Notice Builder",addrImportTitle:"Import a CSV list",tabSearch:"Code Search",tabBuilder:"Notice Builder",tabWalk:"Walk Checklist",tabSaved:"Saved Notices",tabBatch:"Batch & Streets",tabPhoto:"Photo Assist",tabChecker:"Plain English",tabHelp:"How to Use",tabSettings:"Settings",
+en:{tabAddresses:"Address Book",lotNumber:"Lot number (optional)",includeLot:"Show lot line in the letter address block",addrQuickSearch:"Address book lookup (lot, address, or owner)",addrTitle:"Local address book",addrPrivacy:"Private by design: the address book lives only in this browser on this device and never leaves it. The public app ships empty — your team loads its own list here. Nothing is uploaded, synced, or tracked.",addrExportWarn:"Heads up: an exported address book contains lot numbers, owner names, and addresses. Treat it like a sheet of paper with addresses on it — only share it with team members who need it.",addrSearch:"Search by lot, address, or owner — tap a result to fill the Notice Builder",addrImportTitle:"Import a CSV list",tabSearch:"Code Search",tabBuilder:"Notice Builder",tabWalk:"Walk Checklist",tabSaved:"Saved Notices",tabBatch:"Batch & Streets",tabPhoto:"Photo Assist",tabChecker:"Plain English",tabHelp:"How to Use",tabSettings:"Settings",tabFollow:"Follow-ups",tabSeasonal:"Seasonal",
 appSub:"Find a confirmed Glendale city rule, build a friendly courtesy letter, and keep a walk list — all on this device. A courtesy note is not a violation notice, and no fine follows from it.",
 langBtn:"Español",largeBtn:"Large print",largeOn:"Large print: on",
 batchTitle:"Batch letters, labels & street route",batchHint:"Built from saved drafts plus queued walk stops, on this device only. Walk stops have no owner name yet — fill that in before mailing, or address them to “Resident.”",
@@ -1070,7 +1361,7 @@ repeat:"saved draft(s) at this address",noBatch:"Nothing to batch yet — save a
 confirmSuggestion:"Confirm — build notice with this",suggested:"Suggested (confirm before use):",noSuggestion:"No confirmed condition matches those keywords. Try Code Search.",
 photoAttached:"Photo attached — it will be saved with the next draft, never printed.",endpointBlank:"Endpoint is blank, so nothing was sent. The keyword picker above works fully offline.",
 checkerOk:"Looks friendly and readable. Still give it a human read before sending.",useCondition:"Condition text updated in the Notice Builder."},
-es:{tabAddresses:"Libreta de direcciones",lotNumber:"Número de lote (opcional)",includeLot:"Mostrar la línea del lote en el bloque de dirección de la carta",addrQuickSearch:"Buscar en la libreta (lote, dirección o propietario)",addrTitle:"Libreta local de direcciones",addrPrivacy:"Privado por diseño: la libreta vive solo en este navegador en este dispositivo y nunca sale de él. La aplicación pública viene vacía — su equipo carga su propia lista aquí. Nada se sube, sincroniza ni rastrea.",addrExportWarn:"Atención: una libreta exportada contiene números de lote, nombres de propietarios y direcciones. Trátela como una hoja de papel con direcciones — compártala solo con miembros del equipo que la necesiten.",addrSearch:"Busque por lote, dirección o propietario — toque un resultado para llenar Crear aviso",addrImportTitle:"Importar una lista CSV",tabSearch:"Buscar códigos",tabBuilder:"Crear aviso",tabWalk:"Lista de caminata",tabSaved:"Avisos guardados",tabBatch:"Lote y calles",tabPhoto:"Ayuda con foto",tabChecker:"Lenguaje sencillo",tabHelp:"Cómo usar",tabSettings:"Ajustes",
+es:{tabAddresses:"Libreta de direcciones",lotNumber:"Número de lote (opcional)",includeLot:"Mostrar la línea del lote en el bloque de dirección de la carta",addrQuickSearch:"Buscar en la libreta (lote, dirección o propietario)",addrTitle:"Libreta local de direcciones",addrPrivacy:"Privado por diseño: la libreta vive solo en este navegador en este dispositivo y nunca sale de él. La aplicación pública viene vacía — su equipo carga su propia lista aquí. Nada se sube, sincroniza ni rastrea.",addrExportWarn:"Atención: una libreta exportada contiene números de lote, nombres de propietarios y direcciones. Trátela como una hoja de papel con direcciones — compártala solo con miembros del equipo que la necesiten.",addrSearch:"Busque por lote, dirección o propietario — toque un resultado para llenar Crear aviso",addrImportTitle:"Importar una lista CSV",tabSearch:"Buscar códigos",tabBuilder:"Crear aviso",tabWalk:"Lista de caminata",tabSaved:"Avisos guardados",tabBatch:"Lote y calles",tabPhoto:"Ayuda con foto",tabChecker:"Lenguaje sencillo",tabHelp:"Cómo usar",tabSettings:"Ajustes",tabFollow:"Seguimientos",tabSeasonal:"Por temporada",
 appSub:"Encuentre una regla confirmada de la Ciudad de Glendale, cree una carta amistosa de cortesía y mantenga una lista de caminata — todo en este dispositivo. Una nota de cortesía no es un aviso de infracción, y ninguna multa resulta de ella.",
 langBtn:"English",largeBtn:"Letra grande",largeOn:"Letra grande: activada",
 batchTitle:"Cartas en lote, etiquetas y ruta por calle",batchHint:"Creado desde borradores guardados y paradas en cola, solo en este dispositivo. Las paradas aún no tienen nombre del propietario — complételo antes de enviar, o diríjalas a “Residente”.",
@@ -1104,7 +1395,139 @@ function applyPrefs(){
   $("largeBtn").textContent=prefs.large?t("largeOn"):t("largeBtn");
   try{localStorage.setItem("courtesyToolset.prefs.v1",JSON.stringify(prefs));}catch(e){}
 }
-$("langBtn").onclick=()=>{prefs.lang=prefs.lang==="es"?"en":"es";applyPrefs();renderSearch();renderChecklist();renderQueue();renderSaved();renderBatch();renderAddressBook();updateLetter();};
+$("langBtn").onclick=()=>{prefs.lang=prefs.lang==="es"?"en":"es";
+/* ---- Follow-ups UI ---- */
+function setNoticeStatus(id,status){
+  const i=notices.findIndex(x=>x.id===id);if(i<0)return;
+  const n=normalizeNotice(notices[i]);
+  n.status=status;
+  const today=new Date().toISOString().slice(0,10);
+  if(status==="sent"&&!n.sentDate)n.sentDate=n.date||today;
+  if((status==="sent"||status==="still-there")&&!n.recheckDate)n.recheckDate=addDaysISO(n.sentDate||today,14);
+  if(status==="still-there")n.recheckDate=addDaysISO(today,14);
+  notices[i]=n;lsSet(LS.notices,notices);renderSaved();renderFollowUps();
+  toast("Marked "+status);
+}
+function startSecondNote(n){
+  openNotice(Object.assign({},n,{id:null,kind:"second",status:"draft",
+    firstNoteDate:n.sentDate||n.date||"",date:new Date().toISOString().slice(0,10),
+    sentDate:"",recheckDate:""}));
+  current.id=null;updateLetter();
+  toast("Gentle second note started — edit, then save as a new notice");
+}
+function renderFollowUps(){
+  const list=followUpList(notices);
+  $("followEmpty").hidden=list.length>0;
+  const box=$("followList");box.innerHTML="";
+  list.forEach(n=>{
+    const wrap=document.createElement("div");wrap.className="checkitem"+(n.overdue?" overdue":(n.dueToday?" due":""));
+    const h=document.createElement("p");
+    h.innerHTML="<b></b><br><span class='statusline'></span>";
+    h.querySelector("b").textContent=(n.propertyAddress||n.ownerName||"Untitled")+(n.lot?" · Lot "+n.lot:"");
+    h.querySelector(".statusline").textContent=(n.overdue?"OVERDUE recheck — ":n.dueToday?"Recheck due today — ":"Recheck ")+formatDate(n.recheckDate)+" · sent "+formatDate(n.sentDate||n.date)+" · "+n.status+(n.code?" · § "+n.code.section+" "+n.code.title:"");
+    wrap.appendChild(h);
+    const row=document.createElement("div");row.className="btnrow";
+    [["rechecked-resolved","Mark resolved"],["still-there","Still there"],["escalated-to-Alpha","Escalate to Alpha"]].forEach(([st,label])=>{
+      const b=document.createElement("button");b.className="act secondary";b.type="button";b.textContent=label;
+      b.onclick=()=>setNoticeStatus(n.id,st);row.appendChild(b);
+    });
+    const second=document.createElement("button");second.className="act";second.type="button";second.textContent="Start gentle second note";
+    second.onclick=()=>startSecondNote(n);row.appendChild(second);
+    const open=document.createElement("button");open.className="act secondary";open.type="button";open.textContent="Open notice";
+    open.onclick=()=>openNotice(n);row.appendChild(open);
+    wrap.appendChild(row);box.appendChild(wrap);
+  });
+}
+/* ---- Seasonal UI ---- */
+function renderSeasonal(){
+  const sel=$("seasonMonth");
+  if(!sel.options.length){
+    const names=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    names.forEach((name,i)=>{const o=document.createElement("option");o.value=String(i+1);o.textContent=name;sel.appendChild(o);});
+    sel.value=String(new Date().getMonth()+1);
+    sel.addEventListener("change",renderSeasonal);
+  }
+  const data=seasonalPrompts(Number(sel.value));
+  const box=$("seasonList");box.innerHTML="";
+  data.items.forEach(item=>{const d=document.createElement("div");d.className="seasonitem";d.textContent=item;box.appendChild(d);});
+  const note=document.createElement("p");note.className="hint";note.textContent=data.note;box.appendChild(note);
+}
+/* ---- Printable walk sheets ---- */
+$("printSheetsBtn").onclick=()=>{
+  const blanks=$("sheetStreets").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  const groups=walkSheetGroups(addressBook,blanks);
+  if(!groups.length){toast("Load the address book first, or type blank street names");return;}
+  const pa=$("printArea");pa.innerHTML="";
+  const date=$("sheetDate").value||new Date().toISOString().slice(0,10);
+  groups.forEach(g=>{
+    const sheet=document.createElement("div");sheet.className="walk-sheet";
+    const h=document.createElement("h2");h.textContent="Walk sheet — "+g.street;sheet.appendChild(h);
+    const meta=document.createElement("p");
+    meta.textContent=formatDate(date)+($("sheetTeam").value.trim()?" · Team: "+$("sheetTeam").value.trim():"")+" · Courtesy notes only — not violation notices, no fines. Bulk trash is zone-based: check your zone.";
+    sheet.appendChild(meta);
+    const table=document.createElement("table");
+    const head=document.createElement("tr");
+    ["Lot","Address","Owner"].concat(WALK_SHEET_CONDITIONS).concat(["Notes"]).forEach(t=>{
+      const th=document.createElement("th");th.textContent=t;head.appendChild(th);});
+    table.appendChild(head);
+    g.rows.forEach(r=>{
+      const tr=document.createElement("tr");
+      [r.lot||"",r.propertyAddress||"",r.ownerName||""].forEach(v=>{
+        const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+      WALK_SHEET_CONDITIONS.forEach(()=>{const td=document.createElement("td");td.className="boxcell";td.textContent="☐";tr.appendChild(td);});
+      const notes=document.createElement("td");notes.textContent="";tr.appendChild(notes);
+      table.appendChild(tr);
+    });
+    sheet.appendChild(table);pa.appendChild(sheet);
+  });
+  window.print();
+};
+/* ---- Team handoff pack UI ---- */
+let handoffPending=null;
+$("handoffExportBtn").onclick=()=>{
+  if(!confirm("This handoff file contains the address book, owner names, addresses, notices, and follow-ups. Only share it with team members who need it. Export anyway?"))return;
+  const pack=makeHandoff({addressBook,notices,walkQueue,settings},$("includePhotos").checked);
+  downloadText("courtesy-team-handoff.json",JSON.stringify(pack,null,2),"application/json");
+  toast("Handoff pack exported — handle it like paper with addresses");
+};
+$("handoffImportBtn").onclick=()=>$("handoffFile").click();
+$("handoffFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(text=>{
+    try{
+      const pack=JSON.parse(text);
+      if(!pack||pack.type!=="courtesy-toolset-handoff")throw new Error("bad pack");
+      handoffPending=pack;
+      const c=handoffCounts(pack);
+      const box=$("handoffPreview");box.innerHTML="";
+      const h=document.createElement("h3");h.textContent="Handoff import preview — nothing changed yet";box.appendChild(h);
+      const p=document.createElement("p");p.className="warn";
+      p.textContent="This pack contains "+c.addressBook+" address-book entries, "+c.notices+" notices ("+c.followUps+" follow-ups), and "+c.walkQueue+" queued stops, plus settings. Merge keeps what is on this device and adds new items; Replace overwrites this device's address book, notices, and walk queue.";
+      box.appendChild(p);
+      const row=document.createElement("div");row.className="btnrow";
+      [["merge","Merge into this device"],["replace","Replace this device's data"]].forEach(([mode,label])=>{
+        const b=document.createElement("button");b.className=mode==="replace"?"act danger":"act";b.type="button";b.textContent=label;
+        b.onclick=()=>{
+          if(mode==="replace"&&!confirm("Replace this device's address book, notices, and walk queue with the handoff pack? This cannot be undone."))return;
+          const result=mergeHandoff({addressBook,notices,walkQueue,settings},handoffPending,mode);
+          addressBook=result.state.addressBook;notices=result.state.notices;walkQueue=result.state.walkQueue;
+          settings=Object.assign({},DEFAULT_SETTINGS,result.state.settings);
+          lsSet(LS.addressBook,addressBook);lsSet(LS.notices,notices);lsSet(LS.walk,walkQueue);lsSet(LS.settings,settings);
+          handoffPending=null;box.innerHTML="";
+          renderAddressBook();renderSaved();renderQueue();renderFollowUps();renderBatch();fillSettings();updateLetter();
+          toast("Handoff "+mode+" done: +"+result.added.addressBook+" addresses, +"+result.added.notices+" notices, +"+result.added.walkQueue+" stops");
+        };
+        row.appendChild(b);
+      });
+      const cancel=document.createElement("button");cancel.className="act secondary";cancel.type="button";cancel.textContent="Cancel import";
+      cancel.onclick=()=>{handoffPending=null;box.innerHTML="";};
+      row.appendChild(cancel);box.appendChild(row);
+    }catch(err){toast("That file is not a team handoff pack");}
+    e.target.value="";
+  });
+});
+
+applyPrefs();renderSearch();renderChecklist();renderQueue();renderSaved();renderFollowUps();renderSeasonal();renderBatch();renderAddressBook();updateLetter();};
 $("largeBtn").onclick=()=>{prefs.large=!prefs.large;applyPrefs();};
 
 /* ---- Batch & street view ---- */
@@ -1134,9 +1557,7 @@ function renderBatch(){
 $("printAllBtn").onclick=()=>{
   const list=batchNotices();if(!list.length){toast(t("noBatch"));return;}
   const pa=$("printArea");pa.innerHTML="";
-  batchLetters(list,settings,prefs.lang).forEach(text=>{
-    const d=document.createElement("div");d.className="print-letter";d.textContent=text;pa.appendChild(d);
-  });
+  list.forEach(n=>pa.appendChild(letterNode(n,"print-letter")));
   window.print();
 };
 $("printLabelsBtn").onclick=()=>{
@@ -1416,7 +1837,8 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
 
 /* ---- Init ---- */
 $("fDate").value=new Date().toISOString().slice(0,10);
-applyPrefs();renderSearch();renderCondPick();renderBatch();renderChecklist();renderQueue();renderSaved();renderAddressBook();fillSettings();updateLetter();
+$("sheetDate").value=$("fDate").value;
+applyPrefs();renderSearch();renderCondPick();renderBatch();renderChecklist();renderQueue();renderSaved();renderFollowUps();renderSeasonal();renderAddressBook();fillSettings();updateLetter();
 }
 </script>
 </body>

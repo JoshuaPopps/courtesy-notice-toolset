@@ -2,7 +2,7 @@
    Same-origin, cache-first, versioned. Bump VERSION on every publish so
    installed copies offer the in-app "Update now" prompt. No cross-origin
    requests are cached or made; non-GET and cross-origin pass through. */
-const VERSION = "courtesy-toolset-v3";
+const VERSION = "courtesy-toolset-v4";
 const ASSETS = [
   "./",
   "./index.html",
