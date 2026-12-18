@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courtesy Notice Toolset</title>
+<meta name="theme-color" content="#a44a24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--sand:#faf3e7;--card:#fffdf8;--ink:#3b2d20;--muted:#7a6753;--terra:#b4552d;--terra-d:#93431f;--sage:#5f7a4e;--amber:#9a6b12;--line:#e7d9c3;--chip:#f3e7d3;--danger:#9c2b2b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--sand);color:var(--ink);line-height:1.45}
+header{background:linear-gradient(135deg,#a44a24,#c96f3b);color:#fff8ee;padding:24px 18px 18px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+h1{margin:0 0 6px;font-size:clamp(26px,5vw,38px)}
+.sub{margin:0;opacity:.95;max-width:680px}
+nav.tabs{position:sticky;top:0;z-index:4;background:var(--sand);border-bottom:1px solid var(--line);padding:10px 0}
+nav.tabs .wrap{display:flex;flex-wrap:wrap;gap:8px}
+.tab{flex:1 1 30%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--chip);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;padding:10px}
+.tab[aria-selected=true]{background:var(--terra);color:#fff;border-color:var(--terra)}
+main{padding:18px 0 44px}
+.panel{display:none}.panel.active{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(90,55,20,.08);margin-bottom:16px}
+label{font-weight:700;display:block;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=search],input[type=text],input[type=date],input[type=tel],input[type=email],textarea,select{width:100%;font-size:17px;padding:13px 14px;border:2px solid #cdb894;border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:3px solid #e9b48c;outline-offset:1px;border-color:var(--terra)}
+textarea{min-height:96px;resize:vertical}
+.hint,.meta{color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{flex:1 1 auto;min-height:48px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--terra);color:#fff;border-color:var(--terra)}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;min-height:48px}
+.toggle input{width:24px;height:24px;accent-color:var(--terra);flex:none}
+.count{color:var(--muted);margin:14px 2px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 6px rgba(90,55,20,.06)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sec{font-weight:800;color:var(--terra-d);font-size:14px;letter-spacing:.3px;text-transform:uppercase}
+.badge{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.ok{background:#e3eedb;color:var(--sage);border:1px solid #b9cfa8}
+.no{background:#f7ead0;color:var(--amber);border:1px solid #e3cd96}
+h2{margin:0;font-size:21px;line-height:1.25}h3{margin:18px 0 8px}
+.summary{margin:0}
+.walk{margin:0;background:#f7efe0;border-left:4px solid #d9a05b;padding:10px 12px;border-radius:0 10px 10px 0;font-size:15px}
+.walk b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.meta a{color:var(--terra-d);font-weight:600}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+button.act{flex:1 1 45%;min-height:52px;border:0;border-radius:12px;background:var(--terra);color:#fff;font-size:16px;font-weight:700;cursor:pointer;padding:12px}
+button.act.secondary{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+button.act.danger{background:var(--danger)}
+button.act:disabled{background:#d8c9ae;color:#7a6753;cursor:not-allowed}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--muted)}
+.letter{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;white-space:pre-wrap;font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.55;min-height:300px}
+.warn{background:#f7ead0;border:1px solid #e3cd96;border-radius:12px;padding:12px 14px}
+.privacy{background:#e3eedb;border:1px solid #b9cfa8;border-radius:12px;padding:12px 14px}
+.queueitem,.saveditem{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;font-size:16px;cursor:pointer;color:var(--ink)}
+.queueitem b,.saveditem b{display:block}
+.checkgroup{margin-bottom:18px}
+.checkitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.checkitem p{margin:4px 0 10px}
+footer{color:var(--muted);font-size:14px;padding:0 0 36px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:#3b2d20;color:#fff8ee;padding:13px 20px;border-radius:999px;font-weight:700;transition:transform .25s;max-width:92vw;text-align:center;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0)}
+#printArea{display:none}
+body.large{font-size:125%;line-height:1.65}
+body.large .tab,body.large button.act,body.large .chip{min-height:64px;font-size:19px}
+body.large input,body.large textarea,body.large select{font-size:20px;padding:16px}
+body.large .letter{font-size:20px;line-height:1.75}
+.headbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.headbtns button{flex:1 1 40%;min-height:52px;border:2px solid #fff8ee;border-radius:12px;background:transparent;color:#fff8ee;font-size:16px;font-weight:700;cursor:pointer;padding:10px}
+#updateBar{background:#3b2d20;color:#fff8ee;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#updateBar[hidden]{display:none}
+#updateBar button{min-height:48px;border:0;border-radius:10px;background:var(--terra);color:#fff;font-weight:700;padding:10px 18px;cursor:pointer}
+input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb894;border-radius:12px;background:#fff}
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important;font-family:Georgia,"Times New Roman",serif;font-size:12pt;line-height:1.55;color:#000}
+  .print-letter{white-space:pre-wrap;padding:0.6in;page-break-after:always}
+  .print-letter:last-child{page-break-after:auto}
+  /* Avery 5160: 30 labels, 1in x 2.625in, 3 across; sheet margins 0.5in top/bottom, 0.1875in sides */
+  .label-sheet{display:grid;grid-template-columns:2.625in 2.625in 2.625in;column-gap:0.125in;row-gap:0;padding:0.5in 0.1875in;font-family:Arial,Helvetica,sans-serif}
+  .mail-label{width:2.625in;height:1in;padding:0.12in 0.18in;white-space:pre-wrap;font-size:11pt;line-height:1.3;overflow:hidden;box-sizing:border-box}
+  @page{margin:0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1 id="appTitle">Courtesy Notice Toolset</h1>
+<p class="sub" data-i18n="appSub">Find a confirmed Glendale city rule, build a friendly courtesy letter, and keep a walk list — all on this device. A courtesy note is not a violation notice, and no fine follows from it.</p>
+<div class="headbtns"><button id="langBtn" type="button">Español</button><button id="largeBtn" type="button">Large print</button></div>
+</div></header>
+<div id="updateBar" hidden><span id="updateText"></span><button id="updateBtn" type="button">Update now</button></div>
+
+<nav class="tabs" aria-label="Toolset sections"><div class="wrap" role="tablist">
+<button class="tab" role="tab" data-panel="search" aria-selected="true" data-i18n="tabSearch">Code Search</button>
+<button class="tab" role="tab" data-panel="builder" aria-selected="false" data-i18n="tabBuilder">Notice Builder</button>
+<button class="tab" role="tab" data-panel="walk" aria-selected="false" data-i18n="tabWalk">Walk Checklist</button>
+<button class="tab" role="tab" data-panel="saved" aria-selected="false" data-i18n="tabSaved">Saved Notices</button>
+<button class="tab" role="tab" data-panel="batch" aria-selected="false" data-i18n="tabBatch">Batch &amp; Streets</button>
+<button class="tab" role="tab" data-panel="photo" aria-selected="false" data-i18n="tabPhoto">Photo Assist</button>
+<button class="tab" role="tab" data-panel="checker" aria-selected="false" data-i18n="tabChecker">Plain English</button>
+<button class="tab" role="tab" data-panel="help" aria-selected="false" data-i18n="tabHelp">How to Use</button>
+<button class="tab" role="tab" data-panel="settings" aria-selected="false" data-i18n="tabSettings">Settings</button>
+</div></nav>
+
+<main class="wrap">
+
+<!-- CODE SEARCH -->
+<section class="panel active" id="panel-search">
+  <div class="box">
+    <label for="q">What did the team see on the walk?</label>
+    <input id="q" type="search" placeholder="Try: weeds, bulk trash, RV, fence…" autocomplete="off">
+    <p class="hint">Searches titles, summaries, keywords and section numbers. Only confirmed rules can go in a letter.</p>
+    <div class="chips" id="chips" role="group" aria-label="Topic filters"></div>
+    <label class="toggle"><input type="checkbox" id="showUnverified"> Show unverified leads too (never use these in a letter yet)</label>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="results"></div>
+  <div class="empty" id="empty" hidden>No matches. Try a simpler word — “weeds”, “trash”, “car”, “dog”, “fence” — or clear the topic filter.</div>
+</section>
+
+<!-- NOTICE BUILDER -->
+<section class="panel" id="panel-builder">
+  <div class="cols">
+  <div class="box">
+    <h2>Build a courtesy notice</h2>
+    <label for="condSearch">Find a condition / city rule</label>
+    <input id="condSearch" type="search" placeholder="Search confirmed rules…" autocomplete="off">
+    <label for="condPick">Condition seen on the walk</label>
+    <select id="condPick" size="6"></select>
+    <p class="hint">Picking one fills in the plain-words condition and the confirmed code line. Both stay editable, and the code line is optional.</p>
+
+    <label for="fCondition">The condition, in plain words</label>
+    <textarea id="fCondition" placeholder="Example: loose leaves and debris left at the curb after the City's bulk trash pickup…"></textarea>
+
+    <label class="toggle"><input type="checkbox" id="fIncludeCode" checked> Include the city code line</label>
+    <p class="hint" id="codeLineHint">No code picked yet.</p>
+    <div class="btnrow"><button class="act secondary" id="removeCode" type="button">Remove code line</button></div>
+
+    <label for="fDate">Date</label>
+    <input id="fDate" type="date">
+    <label for="fOwner">Owner name</label>
+    <input id="fOwner" type="text" autocomplete="off" placeholder="Owner name">
+    <label for="fOwnerAddr">Owner mailing address</label>
+    <textarea id="fOwnerAddr" style="min-height:64px" placeholder="Street, City, ST ZIP"></textarea>
+    <label for="fProperty">Property address</label>
+    <input id="fProperty" type="text" autocomplete="off" placeholder="Street address in the neighborhood">
+    <label class="toggle"><input type="checkbox" id="fRented"> Rented home — send a copy to the resident too</label>
+
+    <label for="fSender">Who is sending it?</label>
+    <select id="fSender">
+      <option value="A">Option A — sent by Alpha Community Management</option>
+      <option value="B">Option B — sent by the Board of Directors</option>
+    </select>
+
+    <label for="fNotes">Team notes (never printed in the letter)</label>
+    <textarea id="fNotes" style="min-height:64px" placeholder="Anything the team should remember about this stop"></textarea>
+  </div>
+
+  <div class="box">
+    <h2>Letter preview</h2>
+    <div class="letter" id="letterPreview" aria-live="polite"></div>
+    <div class="btnrow" style="margin-top:14px">
+      <button class="act" id="printBtn" type="button">Print letter</button>
+      <button class="act secondary" id="copyLetter" type="button">Copy letter text</button>
+      <button class="act secondary" id="downloadLetter" type="button">Download .txt</button>
+      <button class="act secondary" id="saveNotice" type="button">Save draft on this device</button>
+      <button class="act secondary" id="newNotice" type="button">Start a new notice</button>
+    </div>
+    <p class="hint">Saving keeps the draft in this browser on this device only. Nothing is sent anywhere.</p>
+  </div>
+  </div>
+</section>
+
+<!-- WALK CHECKLIST -->
+<section class="panel" id="panel-walk">
+  <div class="box">
+    <h2>This walk</h2>
+    <label for="walkAddress">Address of the stop you're at</label>
+    <input id="walkAddress" type="text" autocomplete="off" placeholder="Street address">
+    <label for="walkNotes">Notes for this stop</label>
+    <textarea id="walkNotes" style="min-height:64px" placeholder="Optional — gate code reminders stay off paper; keep it simple"></textarea>
+    <p class="hint">Tap <b>Add stop</b> on a condition below to queue it with this address, or <b>Start notice</b> to build its letter right away.</p>
+    <h3>Queued stops (<span id="queueCount">0</span>)</h3>
+    <div id="queue"></div>
+    <div class="empty" id="queueEmpty">No stops queued yet.</div>
+    <div class="btnrow" style="margin-top:12px"><button class="act danger" id="clearWalk" type="button">Clear walk</button></div>
+  </div>
+  <div id="checklist"></div>
+</section>
+
+<!-- SAVED -->
+<section class="panel" id="panel-saved">
+  <div class="box">
+    <h2>Saved notices</h2>
+    <p class="privacy"><b>Private by design:</b> saved notices live only in this browser on this device. Nothing is sent anywhere — no account, no sync, no tracking.</p>
+    <div id="savedList" style="margin-top:14px"></div>
+    <div class="empty" id="savedEmpty">No saved notices yet. Build one in the Notice Builder and tap “Save draft”.</div>
+    <h3>Move drafts to another device</h3>
+    <p class="warn"><b>Heads up:</b> an exported file contains owner names and addresses. Treat it like a sheet of paper with addresses on it — only share it with the team members who need it.</p>
+    <label class="toggle"><input type="checkbox" id="includePhotos"> <span data-i18n="includePhotos">Include attached photos in export (larger file; photos of homes)</span></label>
+    <div class="btnrow" style="margin-top:12px">
+      <button class="act secondary" id="exportBtn" type="button">Export JSON</button>
+      <button class="act secondary" id="importBtn" type="button">Import JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <h3>Erase everything</h3>
+    <div class="btnrow"><button class="act danger" id="clearAll" type="button">Clear all data on this device</button></div>
+    <p class="hint">Clears saved notices, the walk queue, and settings from this browser. It cannot be undone.</p>
+  </div>
+</section>
+
+<!-- HELP -->
+<section class="panel" id="panel-help">
+  <div class="box">
+    <h2>How to use this toolset</h2>
+    <h3>1. On the walk</h3>
+    <p>Open <b>Walk Checklist</b>. At each stop, type the address, add a short note if needed, and tap <b>Add stop</b> on the condition you saw. The queue remembers every stop so nobody has to keep a paper list. Prefer to write the letter on the spot? Tap <b>Start notice</b> instead.</p>
+    <h3>2. Building the letter</h3>
+    <p>In <b>Notice Builder</b>, tap a queued stop or pick a condition. The plain-words description and the city code line fill in for you — edit the wording so it sounds like a neighbor, not a form. Add the owner name and addresses, tick <b>Rented home</b> if a resident copy should go out, and choose who is sending it.</p>
+    <h3>3. Printing or copying</h3>
+    <p><b>Print letter</b> prints just the letter, clean. <b>Copy letter text</b> and <b>Download .txt</b> are there if the letter goes into another system. <b>Save draft</b> keeps it on this device so you can finish it later.</p>
+    <h3>The confirmed-rules-only rule</h3>
+    <p>Only rules with a green <b>Confirmed</b> badge — checked against an official City of Glendale source — can go in a letter. Amber <b>Unverified lead</b> cards are research notes; the tool will not put one in a notice. The code line is always optional: a friendly note with no code cited is fine.</p>
+    <h3>What this letter is — and is not</h3>
+    <p>It is a friendly courtesy note from neighbors. It is <b>not a violation notice, and no fine or other action follows from it</b>. Keep that tone in anything you edit. Summaries here are plain-English explanations, not legal advice; the official code text controls, and each card links to its source.</p>
+    <h3>Install it like an app (when hosted)</h3>
+    <p>If the team lead shares this toolset as a hosted link: on <b>Android Chrome</b>, open the link, tap the ⋮ menu, then <b>Install app</b> / <b>Add to Home screen</b>. On <b>iPhone Safari</b>, open the link, tap <b>Share</b>, then <b>Add to Home Screen</b>. It then opens full-screen and works offline; when a new version is ready, the toolset shows an <b>Update now</b> bar — tap it when convenient. If you received this as a single file instead, just open the file in your browser; everything except home-screen install works the same.</p>
+    <h3>Batch, streets, photo &amp; plain English</h3>
+    <p><b>Batch &amp; Streets</b> prints every saved draft and queued stop (one letter per page), Avery 5160 mailing labels, and a copyable envelope list, plus a street-by-street route order with repeat-address counts from this device. <b>Photo Assist</b> keeps photos on this device, suggests conditions from keywords you tap, and always needs a person to confirm. <b>Plain English</b> checks tone and readability offline. Use the <b>Español / English</b> and <b>Large print</b> buttons at the top any time — your choice is remembered on this device.</p>
+    <h3>Privacy</h3>
+    <p>Everything you type — addresses included — stays in this browser on this device. Nothing is sent anywhere. Exported files do contain addresses, so handle them carefully, and use <b>Clear all data</b> when a device changes hands.</p>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="panel" id="panel-settings">
+  <div class="box">
+    <h2>Settings</h2>
+    <p class="hint">Saved on this device. Another HOA can change these and use the same toolset.</p>
+    <label for="sCommunity">Community / association name</label>
+    <input id="sCommunity" type="text">
+    <label for="sClubhouse">Association address line (clubhouse)</label>
+    <input id="sClubhouse" type="text">
+    <label for="sCompliance">City Code Compliance phone</label>
+    <input id="sCompliance" type="tel">
+    <h3>Sender — Option A (management company)</h3>
+    <label for="sSenderAOrg">Management company line</label>
+    <input id="sSenderAOrg" type="text">
+    <label for="sSenderAContact">Contact name and phone</label>
+    <input id="sSenderAContact" type="text">
+    <h3>Sender — Option B (board)</h3>
+    <label for="sSenderBName">Board sign-off line</label>
+    <input id="sSenderBName" type="text">
+    <label for="sSenderBEmail">Board email</label>
+    <input id="sSenderBEmail" type="email">
+    <div class="btnrow" style="margin-top:16px">
+      <button class="act" id="saveSettings" type="button">Save settings</button>
+      <button class="act secondary" id="resetSettings" type="button">Reset to New World Estates defaults</button>
+    </div>
+  </div>
+</section>
+
+<!-- BATCH & STREETS -->
+<section class="panel" id="panel-batch">
+  <div class="box">
+    <h2 data-i18n="batchTitle">Batch letters, labels &amp; street route</h2>
+    <p class="hint" data-i18n="batchHint">Built from saved drafts plus queued walk stops, on this device only. Walk stops have no owner name yet — fill that in before mailing, or address them to “Resident.”</p>
+    <p class="count" id="batchCount"></p>
+    <div class="btnrow">
+      <button class="act" id="printAllBtn" type="button" data-i18n="printAll">Print all letters</button>
+      <button class="act secondary" id="printLabelsBtn" type="button" data-i18n="printLabels">Print mailing labels (Avery 5160)</button>
+      <button class="act secondary" id="copyEnvelopesBtn" type="button" data-i18n="copyEnvelopes">Copy envelope-address list</button>
+    </div>
+    <p class="hint" data-i18n="labelsHint">Labels: Avery 5160 layout — 30 labels per sheet, 1″ × 2⅝″. Print at 100% scale, no “fit to page.” Test on plain paper first.</p>
+    <h3 data-i18n="streetTitle">Street view — route order</h3>
+    <p class="hint" data-i18n="streetHint">Stops grouped by street, then house number. Repeat counts come only from saved drafts on this device. No map, no outside lookup.</p>
+    <div id="streetView"></div>
+  </div>
+</section>
+
+<!-- PHOTO ASSIST -->
+<section class="panel" id="panel-photo">
+  <div class="box">
+    <h2 data-i18n="photoTitle">Photo assist</h2>
+    <p class="privacy" data-i18n="photoPrivacy">Your photo stays on this device and is never uploaded by default. This tool does not identify people. A suggestion is only a suggestion — a person must confirm the condition before any letter is built.</p>
+    <label for="photoFile" data-i18n="photoPick">Take or pick a photo of the condition</label>
+    <input id="photoFile" type="file" accept="image/*" capture="environment">
+    <div id="photoPreviewWrap" hidden style="margin-top:12px"><img id="photoPreview" alt="" style="max-width:100%;border-radius:12px;border:1px solid var(--line)"></div>
+    <h3 data-i18n="photoKeywords">What is in the photo? Tap all that apply</h3>
+    <div class="chips" id="photoChips"></div>
+    <div class="btnrow"><button class="act" id="photoSuggestBtn" type="button" data-i18n="photoSuggest">Suggest conditions</button></div>
+    <div id="photoSuggestions" style="margin-top:12px"></div>
+    <h3 data-i18n="photoAttachTitle">Attach to a stop note</h3>
+    <label for="photoStopAddr" data-i18n="photoStopAddr">Stop address</label>
+    <input id="photoStopAddr" type="text" autocomplete="off">
+    <label for="photoNote" data-i18n="photoNote">Note about this photo</label>
+    <textarea id="photoNote" style="min-height:64px"></textarea>
+    <div class="btnrow"><button class="act secondary" id="photoAttachBtn" type="button" data-i18n="photoAttach">Attach photo + note to next saved draft</button></div>
+    <p class="hint" data-i18n="photoAttachHint">Attached photos are never printed in the letter and are left out of exports unless you explicitly tick “include photos” in Saved Notices.</p>
+    <h3 data-i18n="photoEndpointTitle">Optional: your own local vision model</h3>
+    <p class="hint" data-i18n="photoEndpointHint">Leave blank to stay fully offline (recommended for the team). Only if you run a vision model on your own home network, paste its endpoint here — the photo is sent only when you tap the button below, and only to that address.</p>
+    <label for="photoEndpoint" data-i18n="photoEndpoint">Local endpoint URL (blank = off)</label>
+    <input id="photoEndpoint" type="text" autocomplete="off" placeholder="">
+    <div class="btnrow" style="margin-top:10px"><button class="act secondary" id="photoSendBtn" type="button" data-i18n="photoSend">Send photo to my local endpoint</button></div>
+    <p class="hint" id="photoEndpointResult"></p>
+  </div>
+</section>
+
+<!-- PLAIN ENGLISH -->
+<section class="panel" id="panel-checker">
+  <div class="box">
+    <h2 data-i18n="checkerTitle">Plain-English checker</h2>
+    <p class="hint" data-i18n="checkerHint">Offline, rule-based check for tone and readability. It never invents a code citation — the code line can only come from the verified dataset in the Notice Builder.</p>
+    <label for="checkerText" data-i18n="checkerLabel">Letter or condition text to check</label>
+    <textarea id="checkerText" style="min-height:160px"></textarea>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="act secondary" id="checkerLoadBtn" type="button" data-i18n="checkerLoad">Load current letter</button>
+      <button class="act" id="checkerRunBtn" type="button" data-i18n="checkerRun">Check it</button>
+      <button class="act secondary" id="checkerSoftenBtn" type="button" data-i18n="checkerSoften">Soften harsh words</button>
+    </div>
+    <div id="checkerResult" style="margin-top:12px"></div>
+    <label for="checkerOut" data-i18n="checkerOutLabel">Edited version (yours to change)</label>
+    <textarea id="checkerOut" style="min-height:140px"></textarea>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="act secondary" id="checkerApplyBtn" type="button" data-i18n="checkerApply">Use as the condition text</button>
+      <button class="act secondary" id="checkerCopyBtn" type="button" data-i18n="checkerCopy">Copy edited text</button>
+    </div>
+    <h3 data-i18n="checkerOllamaTitle">Optional: your own local Ollama rewrite</h3>
+    <p class="hint" data-i18n="checkerOllamaHint">Leave blank to stay fully offline. If you run Ollama on your own network, paste its base URL (for example http://localhost:11434) — text is sent only when you tap rewrite, and only there. Always re-check the result; keep the code line from the verified dataset.</p>
+    <label for="ollamaEndpoint" data-i18n="checkerOllama">Local Ollama URL (blank = off)</label>
+    <input id="ollamaEndpoint" type="text" autocomplete="off" placeholder="">
+    <label for="ollamaModel" data-i18n="checkerModel">Model name</label>
+    <input id="ollamaModel" type="text" autocomplete="off" value="llama3.1">
+    <div class="btnrow" style="margin-top:10px"><button class="act secondary" id="ollamaBtn" type="button" data-i18n="checkerRewrite">Rewrite with my local model</button></div>
+    <p class="hint" id="ollamaResult"></p>
+  </div>
+</section>
+
+</main>
+<footer class="wrap">
+<p><strong>Confirmed rules only:</strong> green-badge rules were checked against an official City of Glendale ordinance, city page or city brochure on the date shown. Amber cards are unverified leads and cannot go in a letter.</p>
+<p>Plain-English summaries, not legal advice. The official code text controls. Questions: Glendale Code Compliance, <span id="footPhone">623-930-3610</span>. Everything typed here stays on this device.</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+const CODES=[{"topic": "Yard & weeds", "section": "25-21(g)", "title": "Grass and weed height", "summary": "Grass and weeds may not grow over 6 inches tall, and weeds in sidewalk cracks or curb openings that create a trip hazard are not allowed.", "keywords": "weeds grass overgrown height six inches sidewalk cracks curb desert landscape", "walk_example": "Front yard weeds well over ankle height, or weeds sprouting through sidewalk cracks.", "source_url": "https://public.destinyhosted.com/glenddocs/2022/AACC/20220426_4197/7158%5FO22%2D29.pdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Yard & weeds", "section": "25-20", "title": "Dead or overgrown landscaping", "summary": "Yards and landscaping must be maintained and may not present a blighted or deteriorated appearance.", "keywords": "dead plants shrubs trees landscaping blight dirt yard gravel", "walk_example": "Mostly dead shrubs, bare dirt front yard, or landscaping left to deteriorate.", "source_url": "https://docs.glendaleaz.com/WebLink/DocView.aspx?id=14470&dbid=0&repo=City-of-Glendale", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Yard & weeds", "section": "25-21(k)", "title": "Palm tree fronds", "summary": "Palms may not have an excessive accumulation of dead or dry fronds descending more than 4 feet below the lowest living frond, dry fronds longer than 4 feet within 7 feet of the ground, or any dead or dry fronds within 10 feet of the ground, a structure, a fence or wall, or a combustible.", "keywords": "palm fronds dead dry skirt tree", "walk_example": "Palm with a heavy skirt of dead fronds hanging toward the roof or sidewalk.", "source_url": "https://public.destinyhosted.com/glenddocs/2021/AACC/20210323_2610/5592%5FO21%2D22%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Yard & weeds", "section": "25-21(d)", "title": "Trees and plants over streets and sidewalks", "summary": "Trees, shrubs and plant growth may not obstruct streets, sidewalks or alleys, driver visibility, traffic devices, signs or street lighting; limbs must hang at least 12 feet above streets and alleys and 7 feet above sidewalks, and low growth must stay 1 foot from sidewalks.", "keywords": "tree limbs overhang sidewalk street prune sightline", "walk_example": "Low branches forcing walkers off the sidewalk or blocking the view at a corner.", "source_url": "https://public.destinyhosted.com/glenddocs/2017/AACC/20170919_66/284%5FScoping%20Statement%20CIOSI%20Improvements%20to%20City%20Code%20and%20the%20Code%20Compliance%20Enforcement%20Process%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Trash & storage", "section": "18-108", "title": "Bulk trash set-out timing", "summary": "Bulk trash may go out no earlier than the Thursday before your scheduled collection week and no later than 6 a.m. Monday of that week.", "keywords": "bulk trash pile Thursday Monday early late set out couch mattress", "walk_example": "A bulk pile at the curb a week or more before the scheduled pickup week.", "source_url": "https://www.glendaleaz.gov/Community/City-Services/Trash-and-Recycling/Bulk-Trash", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Trash & storage", "section": "18-108", "title": "Bulk trash placement and bagging", "summary": "Stack bulk items neatly parallel to the street within 4 feet of the sidewalk edge, separate appliances, limbs and green waste, and bag loose yard clippings and leaves in tied plastic bags.", "keywords": "bulk trash loose leaves debris bag clippings limbs stack curb sweep", "walk_example": "Loose leaves and debris left at the curb after bulk pickup, or a scattered pile spilling toward the street.", "source_url": "https://www.glendaleaz.gov/Community/City-Services/Trash-and-Recycling/Bulk-Trash", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Trash & storage", "section": "18-53", "title": "Trash and recycling containers", "summary": "Containers go out after 6 p.m. the day before collection, back on private property by 6 a.m. the day after, wheels to the curb, lids fully closed, at least 3 feet apart. Verify section in current code before use.", "keywords": "trash can container recycling cart curb lid wheels timing", "walk_example": "Carts still at the curb days after collection, or lids propped open with overflow.", "source_url": "https://cityrulelookup.com/cities/glendale-az/trash-recycling", "verified_date": "2026-12-18", "confirmed": false}, {"topic": "Trash & storage", "section": "25-21(e)", "title": "Outdoor storage in front and side yards", "summary": "Indoor furniture, household equipment, cardboard, debris, tires, vehicle parts and similar items may not be placed or stored in front or side yards.", "keywords": "storage furniture couch indoor front yard side yard junk tires boxes", "walk_example": "An indoor couch, boxes, tires or household items stored in the front yard.", "source_url": "https://public.destinyhosted.com/agenda_publish.cfm?id=45363&mt=all&get_month=3&get_year=2021&dsp=agm&seq=5487&rev=0&min=2610&ln=20049", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Trash & storage", "section": "25-21(f)", "title": "Appliances and materials in public view", "summary": "Appliances, construction or landscape material, machinery and auto parts may not be stored where visible from beyond the lot line.", "keywords": "appliance refrigerator washer storage visible construction material auto parts", "walk_example": "A dead refrigerator or piles of building material visible from the street.", "source_url": "https://public.destinyhosted.com/agenda_publish.cfm?id=45363&mt=all&get_month=3&get_year=2021&dsp=agm&seq=5487&rev=0&min=2610&ln=20049", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Trash & storage", "section": "25-21(a)", "title": "Items in the right-of-way", "summary": "Personal property and materials may not be placed in a public street, sidewalk, alley or right-of-way unless the city placed or approved them.", "keywords": "sidewalk street alley right of way blocked items basketball hoop", "walk_example": "Items stored on the sidewalk or in the street blocking passage.", "source_url": "https://public.destinyhosted.com/glenddocs/2017/AACC/20170919_66/284%5FScoping%20Statement%20CIOSI%20Improvements%20to%20City%20Code%20and%20the%20Code%20Compliance%20Enforcement%20Process%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Trash & storage", "section": "25-102", "title": "Leaf blowers and roadways", "summary": "A leaf blower may not be used to move landscape materials into a public roadway.", "keywords": "leaf blower debris street roadway dust", "walk_example": "Leaves and dust blown out into the street instead of bagged or swept up.", "source_url": "https://public.destinyhosted.com/glenddocs/2017/AACC/20170919_66/284%5FScoping%20Statement%20CIOSI%20Improvements%20to%20City%20Code%20and%20the%20Code%20Compliance%20Enforcement%20Process%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-62(16)", "title": "Street parking time limit", "summary": "A vehicle may not be parked on a street, alley or roadway for more than 48 hours.", "keywords": "street parking 48 hours abandoned car curb duration", "walk_example": "The same car sitting unmoved at the curb for many days.", "source_url": "https://public.destinyhosted.com/glenddocs/2021/AACC/20210323_2610/5438%5FO21%2D16.pdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-62", "title": "Where parking is prohibited", "summary": "Parking is prohibited on sidewalks, in front of driveways, in intersections and crosswalks, and within 15 feet of a fire hydrant, among other listed places.", "keywords": "sidewalk driveway blocked hydrant intersection crosswalk parking", "walk_example": "A car blocking a sidewalk or driveway, or parked at a hydrant.", "source_url": "https://public.destinyhosted.com/glenddocs/2021/AACC/20210323_2610/5438%5FO21%2D16.pdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-68", "title": "RV, boat and trailer storage", "summary": "RVs, boats and utility trailers belong in a garage or screened side or rear yard on a dustproof surface, limited to two, with temporary front-yard parking for loading, unloading or repairs up to 72 hours in 7 days.", "keywords": "RV trailer boat camper motorhome storage screened 72 hours", "walk_example": "An RV or boat stored unscreened in the front yard week after week.", "source_url": "https://www.glendaleaz.gov/files/assets/city/v/1/code-compliance/documents/code-compliance-brochure-parking-update-2025.pdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-65(d)", "title": "Inoperable vehicle storage", "summary": "Unsheltered storage of an abandoned or inoperable vehicle, including one being repaired or restored, where visible from beyond the lot is prohibited.", "keywords": "inoperable abandoned broken car flat tires project car storage visible", "walk_example": "A non-running car with flat tires sitting exposed in the driveway or side yard.", "source_url": "https://public.destinyhosted.com/glenddocs/2022/AACC/20221025_4318/7966%5FO22%2D76%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-68", "title": "Inoperable vehicles — where they may sit", "summary": "Inoperable vehicles may only be parked or stored in an enclosed structure or garage, or on a dustproof surface in a screened side or rear yard; front-yard storage is prohibited.", "keywords": "inoperable vehicle front yard garage screened dustproof", "walk_example": "A dead vehicle stored in the front yard instead of behind screening or in a garage.", "source_url": "https://www.glendaleaz.gov/files/assets/city/v/1/code-compliance/documents/code-compliance-brochure-parking-update-2025.pdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-65", "title": "Vehicle repair at home", "summary": "In residential districts, repair work is limited to vehicles owned or leased by the owner or occupant, no more than three vehicles a year and one at a time, with work beyond basic maintenance inside a garage or carport or a screened dustproof area.", "keywords": "vehicle repair garage driveway mechanic dismantle restore home", "walk_example": "Ongoing repair work on multiple cars in an open driveway.", "source_url": "https://www.glendaleaz.gov/files/assets/city/v/1/code-compliance/documents/code-compliance-brochure-parking-update-2025.pdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-65(a)", "title": "Vehicles displayed for sale", "summary": "Only one vehicle may be displayed for sale at a residence, titled to the owner or occupant and parked on an improved surface, with no more than three in a calendar year.", "keywords": "for sale car sign driveway sale vehicle", "walk_example": "Several cars with for-sale signs lined up at one house.", "source_url": "https://public.destinyhosted.com/glenddocs/2022/AACC/20221025_4318/7966%5FO22%2D76%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-65(c)", "title": "Vehicle covers", "summary": "A cover on a vehicle visible from the street must be a properly maintained cover made for vehicles — tarps, bed linen, paper or plastic sheeting do not count.", "keywords": "car cover tarp plastic sheeting vehicle cover", "walk_example": "A car under a torn tarp or bed sheet in public view.", "source_url": "https://public.destinyhosted.com/glenddocs/2022/AACC/20221025_4318/7966%5FO22%2D76%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-68(b)", "title": "How many vehicles on a lot", "summary": "Up to three vehicles may be parked on a single-family lot, and outside a garage or carport the limit is one per 400 square feet of living area, not counting screened side or rear yard parking.", "keywords": "too many cars vehicles lot count driveway", "walk_example": "Driveway and yard crowded with far more cars than the house can hold.", "source_url": "https://public.destinyhosted.com/glenddocs/2022/AACC/20221025_4318/7966%5FO22%2D77%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Vehicles & parking", "section": "24-68(e)", "title": "Parking surfaces and vehicle storage", "summary": "Visible vehicles must sit on a dustproof surface such as concrete, pavers, asphalt or contained crushed rock, kept free of weeds, and stored vehicles belong in a garage or screened side or rear yard — not the front yard.", "keywords": "dustproof gravel dirt parking front yard weeds surface storage", "walk_example": "Cars parked on bare dirt or weeds in the front yard.", "source_url": "https://public.destinyhosted.com/glenddocs/2023/AACC/20231212_4758/9685%5FO23%2D63%5FUpdated%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Property upkeep", "section": "25-20(a)", "title": "General property maintenance", "summary": "Exterior property, yards, landscaping and building surfaces must be properly maintained and may not present a blighted or deteriorated appearance.", "keywords": "property maintenance blight deteriorated exterior upkeep", "walk_example": "A house and yard visibly deteriorating from neglect.", "source_url": "https://docs.glendaleaz.com/WebLink/DocView.aspx?id=14470&dbid=0&repo=City-of-Glendale", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Property upkeep", "section": "25-20(c)", "title": "Fences and walls kept sound", "summary": "Fences, screen walls and retaining walls must be safe, structurally sound and free of a deteriorated or blighted appearance, including leaning sections or missing slats or blocks.", "keywords": "fence wall leaning missing slats blocks broken gate", "walk_example": "A leaning fence, missing blocks, or a wall section falling apart.", "source_url": "https://docs.glendaleaz.com/WebLink/DocView.aspx?id=14470&dbid=0&repo=City-of-Glendale", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Property upkeep", "section": "25-20(f)", "title": "Peeling paint", "summary": "Exterior painted surfaces must be kept sound; excessive peeling, flaking, chipping or cracking must be eliminated and the surface repainted.", "keywords": "paint peeling flaking chipping exterior repaint", "walk_example": "Large areas of paint peeling off walls or trim.", "source_url": "https://docs.glendaleaz.com/WebLink/DocView.aspx?id=14470&dbid=0&repo=City-of-Glendale", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Property upkeep", "section": "25-23", "title": "Vacant or abandoned buildings", "summary": "An unsecured vacant or abandoned building must be permanently secured against entry, with openings secured to city specifications.", "keywords": "vacant abandoned house boarded unsecured empty property", "walk_example": "An empty house with open or broken doors and windows.", "source_url": "https://public.destinyhosted.com/glenddocs/2021/AACC/20210323_2610/5591%5FO21%2D21%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Property upkeep", "section": "25-24(c)", "title": "Stagnant water", "summary": "Property must be maintained to prevent stagnant water that could create a hazard or breed insects.", "keywords": "stagnant water mosquitoes standing water bucket tire", "walk_example": "Standing green water collecting in containers or low spots.", "source_url": "https://destinyhosted.com/glenddocs/2026/AACC/20260324_5943/12846%5FO26%2D15%5FItem%5F12846%5F%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Pools", "section": "25-24(d)", "title": "Pool and spa water condition", "summary": "A pool, pond or spa may not be left polluted, stagnant, insect-breeding or blighting.", "keywords": "green pool stagnant spa mosquitoes algae vacant", "walk_example": "A green, stagnant pool visible over the fence.", "source_url": "https://destinyhosted.com/glenddocs/2026/AACC/20260324_5943/12846%5FO26%2D15%5FItem%5F12846%5F%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Pools", "section": "25-24(e)", "title": "Draining pool water", "summary": "Pool, architectural pool or spa water may not be discharged into a public street, alley or right-of-way.", "keywords": "pool drain discharge street water hose", "walk_example": "A hose draining pool water out into the street.", "source_url": "https://destinyhosted.com/glenddocs/2026/AACC/20260324_5943/12846%5FO26%2D15%5FItem%5F12846%5F%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Pools", "section": "9-25", "title": "Pool barriers and gates", "summary": "Residential pool barriers must be at least 60 inches high and at least 20 inches from the water's edge, and owners must keep the barrier, gates, doors, locks and latches safe and in good working order at all times.", "keywords": "pool fence barrier gate latch sixty inches five feet child safety spa", "walk_example": "A pool gate that does not close and latch on its own, or a low or climbable barrier.", "source_url": "https://destinyhosted.com/glenddocs/2025/AACC/20251209_5756/12205%5FO25%2D51%5FItem%5F12205%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Fences & signs", "section": "35.4.206", "title": "Fence and wall height (UDC)", "summary": "Fences and walls are generally capped at 3 feet in front yards and 6 feet in side and rear yards, with corner visibility limits. Verify in the current Unified Development Code before use.", "keywords": "fence height front yard six feet three feet wall corner visibility", "walk_example": "A tall solid fence built across the front yard or blocking a corner view.", "source_url": "https://cityrulelookup.com/cities/glendale-az/fences", "verified_date": "2026-12-18", "confirmed": false}, {"topic": "Fences & signs", "section": "25-21(b)", "title": "Signs on trees and utility structures", "summary": "Signs, placards, posters and banners may not be attached to trees, utility structures, traffic devices or streetlight standards in the right-of-way.", "keywords": "sign poster tree utility pole streetlight banner advertising", "walk_example": "Handmade signs nailed to a tree or taped to a streetlight pole.", "source_url": "https://www.glendaleaz.gov/files/assets/city/v/1/development-services/documents/political-signs-brochure-10-8-24.pdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Fences & signs", "section": "35.4.312(F)", "title": "Political signs (UDC)", "summary": "On private property, one political sign per candidate or measure per street frontage, up to 16 square feet and 4 feet high in residential districts, placed from 71 days before the primary and removed within 15 days after the election.", "keywords": "political campaign sign election yard sign removal", "walk_example": "Election signs still up long after the election, or oversized signs in a yard.", "source_url": "https://www.glendaleaz.gov/files/assets/city/v/1/development-services/documents/political-signs-brochure-10-8-24.pdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Animals & noise", "section": "25-24(f)", "title": "Barking and animal noise", "summary": "An animal may not, by frequent or habitual barking, howling, yelping or crowing, disturb the peace and quiet of two or more unrelated independent witnesses.", "keywords": "barking dog howling noise animal complaint", "walk_example": "A dog barking habitually for long stretches, heard by multiple neighbors.", "source_url": "https://destinyhosted.com/glenddocs/2026/AACC/20260324_5943/12846%5FO26%2D15%5FItem%5F12846%5F%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Animals & noise", "section": "25-24(h)", "title": "Animal waste cleanup", "summary": "Animal waste must be removed from pens, kennels, yards and enclosures at least twice a week and from the property at least once a week.", "keywords": "animal waste dog poop manure cleanup yard odor", "walk_example": "Accumulated dog waste in a yard creating odor and flies.", "source_url": "https://destinyhosted.com/glenddocs/2026/AACC/20260324_5943/12846%5FO26%2D15%5FItem%5F12846%5F%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Animals & noise", "section": "25-24(i)", "title": "Odors", "summary": "Property must be kept free of noxious or objectionable odors that disturb two or more unrelated independent witnesses.", "keywords": "odor smell stench nuisance garbage", "walk_example": "A persistent strong odor reaching neighboring homes.", "source_url": "https://destinyhosted.com/glenddocs/2026/AACC/20260324_5943/12846%5FO26%2D15%5FItem%5F12846%5F%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Animals & noise", "section": "25-24(a)", "title": "General nuisance conditions", "summary": "Conditions that prejudice, endanger or annoy a neighborhood are prohibited, including feeding pigeons and conditions that lead to rodent infestations.", "keywords": "nuisance pigeons rodents rats feeding birds infestation", "walk_example": "Pigeon feeding drawing flocks and droppings, or conditions harboring rodents.", "source_url": "https://destinyhosted.com/glenddocs/2026/AACC/20260324_5943/12846%5FO26%2D15%5FItem%5F12846%5F%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Animals & noise", "section": "6-6", "title": "Dogs at large and leashes", "summary": "A dog off its owner's property must be under restraint on a leash no longer than six feet, with license requirements for dogs in public. Verify section in current code before use.", "keywords": "dog leash at large loose roaming license", "walk_example": "A dog repeatedly roaming the street off leash.", "source_url": "https://cityrulelookup.com/blog/animals-rules-in-glendale-az", "verified_date": "2026-12-18", "confirmed": false}, {"topic": "Animals & noise", "section": "25-66", "title": "Loud radios and sound devices", "summary": "Excessive, unnecessary or offensive sound from a radio or sound device that discomforts a reasonable person is prohibited if heard more than 125 feet from the premises, heard off the premises between 10 p.m. and 7 a.m., or played continuously over 2.5 hours without a 30-minute break.", "keywords": "noise music stereo loud radio quiet hours night", "walk_example": "Music clearly audible several houses away late at night.", "source_url": "https://public.destinyhosted.com/glenddocs/2017/AACC/20170919_66/284%5FScoping%20Statement%20CIOSI%20Improvements%20to%20City%20Code%20and%20the%20Code%20Compliance%20Enforcement%20Process%2Epdf", "verified_date": "2026-12-18", "confirmed": true}, {"topic": "Animals & noise", "section": "25-68", "title": "Construction of buildings and other projects", "summary": "Outside construction or repair in or within 500 feet of a residential zone may run 5 a.m.-7 p.m. April 15-October 15 and 7 a.m.-7 p.m. October 16-April 14; weekends and state or federal holidays not before 7 a.m., unless a city permit allows other times.", "keywords": "construction noise hours early morning repair work", "walk_example": "Power tools and construction noise well before permitted morning hours.", "source_url": "https://destinyhosted.com/glenddocs/2026/AACC/20260127_5860/12481%5FO26%2D05%5FItem%5F12481%2Epdf", "verified_date": "2026-12-18", "confirmed": true}];
+const CONFIG={"_about": "Community configuration for the courtesy-notice toolset. These values are the current New World Estates defaults already baked into template.html (DEFAULT_SETTINGS). Another HOA copies this file, changes every value to its own, and points datasetPath at its own verified city-code dataset. See ADOPTING.md. Nothing in this file is private: it is the public letterhead information that prints on every letter.", "city": "Glendale", "clubhouseAddressLine": "4855 W. Golden Lane · Glendale, Arizona 85302", "codeLabel": "Glendale City Code", "communityName": "New World Estates Homeowners' Association No. One", "complianceName": "Glendale Code Compliance", "compliancePhone": "623-930-3610", "datasetPath": "../city-code-prototype/codes.json", "language": {"defaultLetterLanguage": "en", "secondaryLanguage": "es", "secondaryLanguageEnabled": false, "secondaryLanguageReviewStatus": "Not yet translated. A Spanish version must be reviewed by a fluent/native speaker before any letter goes out in Spanish — see ADOPTING.md."}, "senderA": {"contactLine": "Tina Ellis · 623-825-7777", "label": "Option A — sent by the management company", "orgLine": "c/o Alpha Community Management"}, "senderB": {"email": "newworldestates.glendale@gmail.com", "label": "Option B — sent by the Board of Directors", "signOffLine": "Your neighbors on the Board of Directors"}, "state": "Arizona"};
+const DEFAULT_SETTINGS={
+  community:CONFIG.communityName,
+  clubhouse:CONFIG.clubhouseAddressLine,
+  compliancePhone:CONFIG.compliancePhone,
+  senderAOrg:CONFIG.senderA.orgLine,
+  senderAContact:CONFIG.senderA.contactLine,
+  senderBName:CONFIG.senderB.signOffLine,
+  senderBEmail:CONFIG.senderB.email
+};
+/* ---- Spanish code text (plain, respectful; section numbers/citations unchanged).
+   Aligned by index with CODES. Native-speaker review required before February use. ---- */
+const ES_CODES=[
+["Altura del césped y las malezas","El césped y las malezas no pueden crecer más de 6 pulgadas, y no se permiten malezas en grietas de la acera o aberturas del bordillo que creen un riesgo de tropiezo.","Malezas en el patio delantero muy por encima del tobillo, o malezas saliendo por las grietas de la acera."],
+["Jardines muertos o descuidados","Los patios y jardines deben mantenerse y no pueden presentar un aspecto deteriorado o abandonado.","Arbustos mayormente muertos, patio delantero de tierra desnuda o jardines dejados deteriorar."],
+["Hojas secas de palmera","Las palmeras no pueden tener una acumulación excesiva de hojas muertas o secas que bajen más de 4 pies por debajo de la hoja viva más baja, hojas secas de más de 4 pies a menos de 7 pies del suelo, ni hojas muertas o secas a menos de 10 pies del suelo, una estructura, una cerca o pared, o un material combustible.","Palmera con una falda pesada de hojas muertas colgando hacia el techo o la acera."],
+["Árboles y plantas sobre calles y aceras","Los árboles, arbustos y plantas no pueden obstruir calles, aceras o callejones, la visibilidad de los conductores, dispositivos de tránsito, señales o alumbrado; las ramas deben estar al menos a 12 pies sobre calles y callejones y 7 pies sobre aceras, y el crecimiento bajo debe mantenerse a 1 pie de las aceras.","Ramas bajas que obligan a los peatones a salir de la acera o bloquean la vista en una esquina."],
+["Horario para sacar basura voluminosa","La basura voluminosa puede sacarse no antes del jueves anterior a su semana programada de recolección y no después de las 6 a.m. del lunes de esa semana.","Un montón voluminoso en el bordillo una semana o más antes de la semana programada de recolección."],
+["Colocación y embolsado de basura voluminosa","Apile los artículos voluminosos ordenadamente en paralelo a la calle, dentro de 4 pies del borde de la acera, separe electrodomésticos, ramas y desechos verdes, y embolsé recortes sueltos y hojas en bolsas plásticas atadas.","Hojas sueltas y escombros dejados en el bordillo después de la recolección, o un montón disperso hacia la calle."],
+["Contenedores de basura y reciclaje","Los contenedores salen después de las 6 p.m. del día anterior a la recolección y vuelven a la propiedad privada antes de las 6 a.m. del día siguiente, ruedas hacia el bordillo, tapas bien cerradas, al menos 3 pies de separación. Verifique la sección en el código actual antes de usarla.","Carritos aún en el bordillo días después de la recolección, o tapas abiertas con desbordamiento."],
+["Almacenamiento al aire libre en patios delanteros y laterales","Muebles de interior, equipo del hogar, cartón, escombros, llantas, piezas de vehículos y artículos similares no pueden colocarse ni guardarse en patios delanteros o laterales.","Un sofá de interior, cajas, llantas o artículos del hogar guardados en el patio delantero."],
+["Electrodomésticos y materiales a la vista pública","Electrodomésticos, material de construcción o jardinería, maquinaria y piezas de auto no pueden guardarse donde sean visibles desde fuera del lote.","Un refrigerador descompuesto o montones de material de construcción visibles desde la calle."],
+["Artículos en el derecho de paso","No se pueden colocar bienes personales ni materiales en una calle, acera, callejón o derecho de paso público, salvo que la ciudad los haya colocado o aprobado.","Artículos guardados en la acera o en la calle bloqueando el paso."],
+["Sopladores de hojas y vías públicas","No se puede usar un soplador de hojas para mover materiales de jardinería a una vía pública.","Hojas y polvo soplados a la calle en lugar de embolsarlos o barrerlos."],
+["Límite de tiempo de estacionamiento en la calle","Un vehículo no puede estacionarse en una calle, callejón o vía por más de 48 horas.","El mismo auto sin moverse en el bordillo por muchos días."],
+["Dónde está prohibido estacionar","Está prohibido estacionar en aceras, frente a entradas de vehículos, en intersecciones y cruces peatonales, y dentro de 15 pies de una boca de incendios, entre otros lugares indicados.","Un auto bloqueando una acera o entrada, o estacionado junto a una boca de incendios."],
+["Almacenamiento de casas rodantes, botes y remolques","Las casas rodantes, botes y remolques utilitarios pertenecen a un garaje o patio lateral o trasero cercado sobre superficie sin polvo, limitados a dos, con estacionamiento temporal en el patio delantero para cargar, descargar o reparar hasta 72 horas en 7 días.","Una casa rodante o bote guardado sin cerca en el patio delantero semana tras semana."],
+["Almacenamiento de vehículos inoperables","Está prohibido guardar sin refugio un vehículo abandonado o inoperable, incluido uno en reparación o restauración, donde sea visible desde fuera del lote.","Un auto que no funciona, con llantas desinfladas, expuesto en la entrada o patio lateral."],
+["Vehículos inoperables — dónde pueden estar","Los vehículos inoperables solo pueden estacionarse o guardarse en una estructura cerrada o garaje, o sobre superficie sin polvo en un patio lateral o trasero cercado; está prohibido guardarlos en el patio delantero.","Un vehículo descompuesto guardado en el patio delantero en lugar de tras una cerca o en un garaje."],
+["Reparación de vehículos en casa","En distritos residenciales, la reparación se limita a vehículos propiedad del dueño u ocupante o arrendados por él, no más de tres vehículos al año y uno a la vez, y el trabajo más allá del mantenimiento básico debe hacerse en garaje o cochera o área cercada sin polvo.","Reparaciones continuas de varios autos en una entrada abierta."],
+["Vehículos exhibidos para la venta","Solo un vehículo puede exhibirse para la venta en una residencia, titulado al dueño u ocupante y estacionado en superficie mejorada, con no más de tres en un año calendario.","Varios autos con letreros de venta en fila en una casa."],
+["Cubiertas de vehículos","Una cubierta en un vehículo visible desde la calle debe ser una cubierta adecuada y bien mantenida, hecha para vehículos — lonas, sábanas, papel o plástico no cuentan.","Un auto bajo una lona rota o sábana a la vista pública."],
+["Cuántos vehículos en un lote","Hasta tres vehículos pueden estacionarse en un lote unifamiliar, y fuera de garaje o cochera el límite es uno por cada 400 pies cuadrados de área habitable, sin contar el estacionamiento cercado lateral o trasero.","Entrada y patio llenos de muchos más autos de los que la casa puede acomodar."],
+["Superficies de estacionamiento y almacenamiento de vehículos","Los vehículos visibles deben estar sobre superficie sin polvo como concreto, adoquines, asfalto o roca triturada contenida, sin malezas, y los vehículos guardados pertenecen a un garaje o patio lateral o trasero cercado — no al patio delantero.","Autos estacionados en tierra desnuda o malezas en el patio delantero."],
+["Mantenimiento general de la propiedad","La propiedad exterior, patios, jardines y superficies del edificio deben mantenerse adecuadamente y no pueden presentar un aspecto deteriorado o abandonado.","Una casa y patio deteriorándose visiblemente por descuido."],
+["Cercas y paredes en buen estado","Las cercas, paredes de pantalla y muros de contención deben ser seguros, estructuralmente sólidos y sin aspecto deteriorado, incluidas secciones inclinadas o listones o bloques faltantes.","Una cerca inclinada, bloques faltantes o una sección de pared desmoronándose."],
+["Pintura descascarada","Las superficies pintadas exteriores deben mantenerse en buen estado; el descascarado, desprendimiento, astillado o agrietamiento excesivo debe eliminarse y repintarse la superficie.","Grandes áreas de pintura descascarándose de paredes o molduras."],
+["Edificios vacantes o abandonados","Un edificio vacante o abandonado sin asegurar debe asegurarse permanentemente contra la entrada, con aberturas aseguradas según especificaciones de la ciudad.","Una casa vacía con puertas y ventanas abiertas o rotas."],
+["Agua estancada","La propiedad debe mantenerse para evitar agua estancada que pueda crear un peligro o criar insectos.","Agua verde estancada en contenedores o zonas bajas."],
+["Condición del agua de piscina y spa","Una piscina, estanque o spa no puede dejarse contaminado, estancado, criando insectos o deteriorado.","Una piscina verde y estancada visible sobre la cerca."],
+["Drenaje del agua de piscina","El agua de piscina o spa no puede descargarse en una calle, callejón o derecho de paso público.","Una manguera drenando agua de piscina a la calle."],
+["Barreras y puertas de piscina","Las barreras de piscinas residenciales deben tener al menos 60 pulgadas de alto y estar al menos a 20 pulgadas del borde del agua, y los dueños deben mantener la barrera, puertas, cerraduras y pestillos seguros y en buen funcionamiento en todo momento.","Una puerta de piscina que no cierra y asegura sola, o una barrera baja o escalable."],
+["Altura de cercas y paredes (UDC)","Las cercas y paredes generalmente tienen un máximo de 3 pies en patios delanteros y 6 pies en patios laterales y traseros, con límites de visibilidad en esquinas. Verifique en el Código Unificado de Desarrollo actual antes de usarlo.","Una cerca sólida alta en el patio delantero o bloqueando la vista en una esquina."],
+["Letreros en árboles y estructuras de servicios","No se pueden fijar letreros, carteles, afiches ni pancartas a árboles, estructuras de servicios, dispositivos de tránsito o postes de alumbrado en el derecho de paso.","Letreros caseros clavados en un árbol o pegados a un poste de alumbrado."],
+["Letreros políticos (UDC)","En propiedad privada, un letrero político por candidato o medida por frente de calle, hasta 16 pies cuadrados y 4 pies de alto en distritos residenciales, colocado desde 71 días antes de la primaria y retirado dentro de 15 días después de la elección.","Letreros electorales aún puestos mucho después de la elección, o letreros demasiado grandes en un patio."],
+["Ladridos y ruido de animales","Un animal no puede, con ladridos, aullidos, chillidos o cantos frecuentes o habituales, perturbar la paz y tranquilidad de dos o más testigos independientes no relacionados.","Un perro ladrando habitualmente por largos periodos, oído por varios vecinos."],
+["Limpieza de desechos de animales","Los desechos de animales deben retirarse de corrales, perreras, patios y cercados al menos dos veces por semana y de la propiedad al menos una vez por semana.","Desechos de perro acumulados en un patio creando olor y moscas."],
+["Olores","La propiedad debe mantenerse libre de olores nocivos u objetables que perturben a dos o más testigos independientes no relacionados.","Un olor fuerte persistente que llega a casas vecinas."],
+["Condiciones generales de molestia","Están prohibidas las condiciones que perjudiquen, pongan en peligro o molesten a un vecindario, incluido alimentar palomas y condiciones que lleven a infestaciones de roedores.","Alimentación de palomas atrayendo bandadas y excrementos, o condiciones que albergan roedores."],
+["Perros sueltos y correas","Un perro fuera de la propiedad de su dueño debe estar bajo control con correa de no más de seis pies, con requisitos de licencia para perros en público. Verifique la sección en el código actual antes de usarla.","Un perro deambulando repetidamente por la calle sin correa."],
+["Radios fuertes y dispositivos de sonido","Está prohibido el sonido excesivo, innecesario u ofensivo de una radio o dispositivo que incomode a una persona razonable si se oye a más de 125 pies, fuera de la propiedad entre 10 p.m. y 7 a.m., o continuo por más de 2.5 horas sin una pausa de 30 minutos.","Música claramente audible a varias casas de distancia tarde en la noche."],
+["Construcción de edificios y otros proyectos","La construcción o reparación exterior en una zona residencial o dentro de 500 pies puede realizarse de 5 a.m. a 7 p.m. del 15 de abril al 15 de octubre y de 7 a.m. a 7 p.m. del 16 de octubre al 14 de abril; fines de semana y feriados estatales o federales no antes de las 7 a.m., salvo permiso de la ciudad.","Herramientas eléctricas y ruido de construcción mucho antes del horario permitido en la mañana."]];
+function codeIndex(c){if(!c)return -1;return CODES.findIndex(x=>x.section===c.section&&x.title===c.title);}
+function localizedCode(c,lang){const i=codeIndex(c);if(lang==="es"&&i>=0&&ES_CODES[i])return{section:c.section,title:ES_CODES[i][0],summary:ES_CODES[i][1],walk_example:ES_CODES[i][2]};return c;}
+function letterLine(c,lang){const l=localizedCode(c,lang);return (lang==="es"?("Código de la Ciudad de "+CONFIG.city+" § "):(CONFIG.codeLabel+" § "))+l.section+" — "+l.title+": "+l.summary;}
+function formatDate(iso,lang){
+  if(!iso)return lang==="es"?"[Fecha]":"[Date]";
+  const p=iso.split("-");if(p.length!==3)return iso;
+  const months=lang==="es"?["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"]:["January","February","March","April","May","June","July","August","September","October","November","December"];
+  return lang==="es"?(Number(p[2])+" de "+months[Number(p[1])-1]+" de "+p[0]):(months[Number(p[1])-1]+" "+Number(p[2])+", "+p[0]);
+}
+function buildLetter(n,s,lang){
+  const es=lang==="es";const L=[];
+  L.push(s.community);L.push(s.clubhouse);L.push("");
+  L.push(formatDate(n.date,lang));L.push("");
+  L.push(n.ownerName||(es?"[Nombre del propietario]":"[Owner name]"));
+  L.push(n.ownerAddress||(es?"[Dirección postal del propietario]":"[Owner mailing address]"));
+  if(n.rented){L.push("");L.push((es?"Copia para: Residente, ":"Copy to: Resident, ")+(n.propertyAddress||(es?"[Dirección de la propiedad]":"[Property address]")));}
+  else if(n.propertyAddress){L.push("");L.push((es?"Propiedad: ":"Property: ")+n.propertyAddress);}
+  L.push("");L.push(es?"Una nota amistosa de cortesía":"A Friendly Courtesy Note");L.push("");
+  L.push(es?"Estimado vecino o vecina:":"Dear Neighbor,");L.push("");
+  L.push(es?"Esta es una nota amistosa de cortesía de su asociación de propietarios. No es un aviso de infracción, y ninguna multa u otra acción resultará de ella.":"This is a friendly courtesy note from your homeowners' association. It is not a violation notice, and no fine or other action will follow from it.");
+  L.push("");
+  L.push(es?"Durante una caminata reciente por el vecindario, notamos lo siguiente en su hogar:":"During a recent walk through the neighborhood, we noticed the following at your home:");
+  L.push("");L.push(n.condition||(es?"[La condición, en palabras sencillas.]":"[The condition, in plain words.]"));
+  if(n.includeCode&&n.code){L.push("");L.push((es?"La regla de la Ciudad que aplica: ":"The City rule that applies: ")+letterLine(n.code,lang));}
+  L.push("");
+  L.push(es?("Si desea saber más sobre las reglas de la Ciudad, Cumplimiento de Códigos de Glendale puede ayudarle al "+s.compliancePhone+"."):("If you'd like to know more about the City's rules, Glendale Code Compliance can help at "+s.compliancePhone+"."));
+  if(n.rented){L.push("");L.push(es?"Esta nota se ha enviado tanto al propietario como al residente de este hogar, para que todos tengan la misma información.":"This note has been sent to both the owner and the resident of this home, so everyone has the same information.");}
+  L.push("");
+  L.push(es?"Si ya se encargó de esto, gracias, y por favor ignore esta nota. Apreciamos todo lo que nuestros vecinos hacen para mantener nuestro vecindario como un gran lugar para vivir.":"If you have already taken care of it, thank you, and please disregard this note. We appreciate everything our neighbors do to keep our neighborhood a great place to live.");
+  L.push("");L.push(es?"Con aprecio,":"Warm regards,");
+  if(n.sender==="B"){L.push(s.senderBName);L.push(s.community);L.push(s.senderBEmail);}
+  else{L.push(s.community);L.push(s.senderAOrg);L.push(s.senderAContact);}
+  return L.join("\n");
+}
+/* ---- Batch / labels / envelope (pure) ---- */
+function noticeFromStop(stop,date){
+  const c=CODES[stop.codeIndex];
+  return{date:date||"",ownerName:"",ownerAddress:"",propertyAddress:stop.address||"",rented:false,sender:"A",
+    condition:c?c.walk_example:"",includeCode:!!(c&&c.confirmed),
+    code:(c&&c.confirmed)?{section:c.section,title:c.title,summary:c.summary}:null,notes:stop.notes||""};
+}
+function batchLetters(notices,settings,lang){return notices.map(n=>buildLetter(n,settings,lang));}
+function envelopeLines(notices){
+  const lines=[];
+  notices.forEach(n=>{
+    if(n.ownerName||n.ownerAddress)lines.push(((n.ownerName||"")+"\n"+(n.ownerAddress||"")).trim());
+    else if(n.propertyAddress)lines.push("Resident\n"+n.propertyAddress);
+    if(n.rented&&n.propertyAddress)lines.push("Resident\n"+n.propertyAddress);
+  });
+  return lines;
+}
+function mailingLabels(notices){return envelopeLines(notices);}
+/* ---- Street view (pure) ---- */
+function parseAddress(addr){
+  const raw=String(addr||"").trim();
+  const m=raw.match(/^(\d+)\s+(.*)$/);
+  if(!m)return{number:null,street:raw.toLowerCase(),raw};
+  let street=m[2].trim();
+  street=street.replace(/,.*$/,"").trim();
+  // Normalize directionals/suffixes for grouping, keep readable key
+  const key=street.toLowerCase().replace(/\b(n|s|e|w|north|south|east|west)\b/g,x=>({n:"n",north:"n",s:"s",south:"s",e:"e",east:"e",w:"w",west:"w"}[x]))
+    .replace(/\b(street|st)\b/g,"st").replace(/\b(avenue|ave)\b/g,"ave").replace(/\b(lane|ln)\b/g,"ln")
+    .replace(/\b(drive|dr)\b/g,"dr").replace(/\b(road|rd)\b/g,"rd").replace(/\b(court|ct)\b/g,"ct")
+    .replace(/\b(place|pl)\b/g,"pl").replace(/\s+/g," ");
+  return{number:Number(m[1]),street:key,raw};
+}
+function sortByStreet(items,getAddr){
+  const g=getAddr||(x=>x.address||x.propertyAddress||"");
+  return items.slice().sort((a,b)=>{
+    const pa=parseAddress(g(a)),pb=parseAddress(g(b));
+    if(pa.street!==pb.street)return pa.street<pb.street?-1:1;
+    return (pa.number||0)-(pb.number||0);
+  });
+}
+function groupByStreet(items,getAddr){
+  const sorted=sortByStreet(items,getAddr);const groups=[];let cur=null;
+  sorted.forEach(it=>{const p=parseAddress((getAddr||(x=>x.address||x.propertyAddress||""))(it));
+    if(!cur||cur.street!==p.street){cur={street:p.street,items:[]};groups.push(cur);}cur.items.push(it);});
+  return groups;
+}
+function repeatCounts(notices){
+  const counts={};
+  notices.forEach(n=>{const k=String(n.propertyAddress||"").trim().toLowerCase().replace(/\s+/g," ");
+    if(!k)return;counts[k]=counts[k]||{address:n.propertyAddress,total:0,byCode:{}};
+    counts[k].total++;const ck=n.code?("§ "+n.code.section):"no-code";counts[k].byCode[ck]=(counts[k].byCode[ck]||0)+1;});
+  return counts;
+}
+/* ---- Plain-English checker (pure, offline, rule-based) ---- */
+const HARSH=[["violation","courtesy note / concern"],["fine","(remove — no fine follows from a courtesy note)"],["must immediately","when you have a chance"],["immediately","soon, when convenient"],["failure to","if it is not possible to"],["failure","difficulty"],["penalty","(remove)"],["enforcement","help from the City"],["noncompliant","not yet in line with"],["non-compliant","not yet in line with"],["offender","neighbor"],["demand","ask"],["required to","asked to"],["you must","we ask that you"],["correct this","take care of this"],["abatement","cleanup"],["blighted","in need of care"],["deteriorated","in need of care"],["prohibited","not allowed"],["shall","will"]];
+function syllables(w){w=w.toLowerCase().replace(/[^a-z]/g,"");if(w.length<=3)return 1;return Math.max(1,(w.replace(/e$/,"").match(/[aeiouy]+/g)||[]).length);}
+function checkPlainEnglish(text){
+  const clean=String(text||"").trim();
+  const sentences=clean?clean.split(/[.!?]+/).map(s=>s.trim()).filter(Boolean):[];
+  const words=clean?clean.split(/\s+/).filter(Boolean):[];
+  const longSentences=sentences.filter(s=>s.split(/\s+/).length>20);
+  const lower=clean.toLowerCase();const harshFound=[];
+  HARSH.forEach(([w,sug])=>{if(new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(lower))harshFound.push({word:w,suggestion:sug});});
+  const openerText=lower.slice(0,300);
+  const friendlyOpener=/dear neighbor|hello|hi neighbor|thank|friendly|warm|appreciat|estimado|gracias/.test(openerText);
+  let flesch=null,grade=null;
+  if(words.length&&sentences.length){
+    const syl=words.reduce((a,w)=>a+syllables(w),0);
+    flesch=Math.round((206.835-1.015*(words.length/sentences.length)-84.6*(syl/words.length))*10)/10;
+    grade=Math.round((0.39*(words.length/sentences.length)+11.8*(syl/words.length)-15.59)*10)/10;
+  }
+  const issues=[];
+  if(!clean)issues.push("No text yet.");
+  if(longSentences.length)issues.push(longSentences.length+" sentence(s) over 20 words — consider splitting.");
+  harshFound.forEach(h=>issues.push("Harsh word: “"+h.word+"” → try "+h.suggestion+"."));
+  if(clean&&!friendlyOpener)issues.push("No friendly opener found in the first lines (try “Dear Neighbor,” / thank-you).");
+  if(flesch!==null&&flesch<60)issues.push("Readability is dense (Flesch "+flesch+") — shorter sentences and simpler words help.");
+  return{sentences:sentences.length,words:words.length,avgWordsPerSentence:sentences.length?Math.round(words.length/sentences.length*10)/10:0,
+    longSentences:longSentences.length,harshFound,friendlyOpener,flesch,grade,issues,ok:issues.length===0};
+}
+function softenText(text){
+  let out=String(text||"");
+  const swaps=[[/\byou must immediately\b/gi,"when you have a chance, please"],[/\bmust immediately\b/gi,"when you have a chance"],[/\byou must\b/gi,"we ask that you"],
+    [/\bfailure to\b/gi,"if it is not possible to"],[/\bviolation notice\b/gi,"courtesy note"],
+    [/\bviolation\b/gi,"concern"],[/\bnon-?compliant\b/gi,"not yet in line with"],
+    [/\boffender\b/gi,"neighbor"],[/\bdemand\b/gi,"ask"],[/\bimmediately\b/gi,"soon, when convenient"],
+    [/\bcorrect this\b/gi,"take care of this"],[/\bblighted\b/gi,"in need of care"],[/\bdeteriorated\b/gi,"in need of care"]];
+  swaps.forEach(([re,to])=>{out=out.replace(re,to);});
+  return out;
+}
+/* ---- Photo keyword suggestions (pure; human confirms, no people ID) ---- */
+const PHOTO_KEYWORDS={weeds:["weed","grass"],bulk:["bulk","trash","leaves"],couch:["furniture","couch","storage"],
+  rv:["rv","boat","trailer"],car:["vehicle","car","parking"],pool:["pool"],fence:["fence","wall"],
+  paint:["paint"],trash:["trash","container","debris"],tree:["tree","palm","branch"],dog:["dog","bark","animal"],
+  sign:["sign"],water:["water","stagnant"],appliance:["appliance","refrigerator"]};
+function suggestCodesForKeywords(keys){
+  const terms=[];(keys||[]).forEach(k=>{(PHOTO_KEYWORDS[k]||[k]).forEach(t=>terms.push(t));});
+  return CODES.filter(c=>c.confirmed&&terms.some(t=>(c.title+" "+c.summary+" "+c.keywords+" "+c.walk_example).toLowerCase().includes(t)));
+}
+
+if(typeof module!=="undefined"&&module.exports){module.exports={CODES,CONFIG,ES_CODES,DEFAULT_SETTINGS,letterLine,buildLetter,formatDate,noticeFromStop,batchLetters,envelopeLines,mailingLabels,parseAddress,sortByStreet,groupByStreet,repeatCounts,checkPlainEnglish,softenText,suggestCodesForKeywords,localizedCode};}
+
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+const LS={settings:"courtesyToolset.settings.v1",notices:"courtesyToolset.notices.v1",walk:"courtesyToolset.walk.v1"};
+function lsGet(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+let settings=Object.assign({},DEFAULT_SETTINGS,lsGet(LS.settings,{}));
+let notices=lsGet(LS.notices,[]);
+let walkQueue=lsGet(LS.walk,[]);
+let current={id:null,code:null};
+let topic="All";
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text);}
+  catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+  toast(msg);
+}
+function showPanel(name){
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.panel===name?"true":"false"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
+  if(name==="batch"&&typeof renderBatch==="function")renderBatch();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showPanel(t.dataset.panel));
+
+/* ---- Code Search ---- */
+const topics=["All",...new Set(CODES.map(c=>c.topic))];
+topics.forEach(t=>{
+  const b=document.createElement("button");b.className="chip";b.textContent=t;
+  b.setAttribute("aria-pressed",t==="All"?"true":"false");
+  b.onclick=()=>{topic=t;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));renderSearch();};
+  $("chips").appendChild(b);
+});
+function matches(c,terms){
+  const hay=(c.section+" "+c.title+" "+c.summary+" "+c.keywords+" "+c.topic+" "+c.walk_example).toLowerCase();
+  return terms.every(t=>hay.includes(t));
+}
+function renderSearch(){
+  const terms=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const showU=$("showUnverified").checked;
+  const list=CODES.filter(c=>(topic==="All"||c.topic===topic)&&(showU||c.confirmed)&&matches(c,terms));
+  $("count").textContent=list.length+" rule"+(list.length===1?"":"s")+" shown"+(showU?" (including unverified leads)":" — confirmed only");
+  $("empty").hidden=list.length>0;
+  $("results").innerHTML="";
+  list.forEach(c=>{
+    const card=document.createElement("article");card.className="card";
+    const badge=c.confirmed?'<span class="badge ok">'+t("confirmed")+"</span>":'<span class="badge no">'+t("unverified")+"</span>"; const lc=localizedCode(c,prefs.lang);
+    card.innerHTML='<div class="top"><span class="sec">§ '+c.section+' · '+c.topic+'</span>'+badge+'</div>'
+      +'<h2></h2><p class="summary"></p>'
+      +'<p class="walk"><b>On a walk you might see</b><span></span></p>'
+      +'<p class="meta">Checked '+c.verified_date+' · <a target="_blank" rel="noopener">Official source</a></p>';
+    card.querySelector("h2").textContent=lc.title;
+    card.querySelector(".summary").textContent=lc.summary;
+    card.querySelector(".walk span").textContent=lc.walk_example;
+    card.querySelector(".meta a").href=c.source_url;
+    const row=document.createElement("div");row.className="btnrow";
+    const copy=document.createElement("button");copy.className="act secondary";
+    const start=document.createElement("button");start.className="act";
+    if(c.confirmed){
+      copy.textContent=t("copyLine");
+      copy.onclick=()=>copyText(letterLine(c,prefs.lang),"Copied");
+      start.textContent=t("startNotice");
+      start.onclick=()=>{loadCondition(c);showPanel("builder");};
+    }else{
+      copy.textContent=t("verifyFirst");copy.disabled=true;
+      start.textContent=t("notReady");start.disabled=true;
+    }
+    row.appendChild(start);row.appendChild(copy);
+    card.appendChild(row);
+    $("results").appendChild(card);
+  });
+}
+$("q").addEventListener("input",renderSearch);
+$("showUnverified").addEventListener("change",renderSearch);
+
+/* ---- Notice Builder ---- */
+function confirmedCodes(){return CODES.filter(c=>c.confirmed);}
+function renderCondPick(){
+  const terms=$("condSearch").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const sel=$("condPick");sel.innerHTML="";
+  const byTopic={};
+  confirmedCodes().filter(c=>matches(c,terms)).forEach(c=>{(byTopic[c.topic]=byTopic[c.topic]||[]).push(c);});
+  Object.keys(byTopic).forEach(t=>{
+    const g=document.createElement("optgroup");g.label=t;
+    byTopic[t].forEach(c=>{
+      const o=document.createElement("option");
+      o.value=String(CODES.indexOf(c));
+      o.textContent="§ "+c.section+" — "+c.title;
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+  if(!sel.options.length){
+    const o=document.createElement("option");o.textContent="No confirmed rule matches — clear the search";o.disabled=true;sel.appendChild(o);
+  }
+}
+function loadCondition(c,extra){
+  current.code=c;
+  $("fCondition").value=localizedCode(c,prefs.lang).walk_example;
+  $("fIncludeCode").checked=true;
+  if(extra){
+    if(extra.propertyAddress)$("fProperty").value=extra.propertyAddress;
+    if(extra.notes)$("fNotes").value=extra.notes;
+  }
+  updateLetter();
+}
+$("condSearch").addEventListener("input",renderCondPick);
+$("condPick").addEventListener("change",()=>{
+  const c=CODES[Number($("condPick").value)];
+  if(c&&c.confirmed)loadCondition(c);
+});
+$("removeCode").onclick=()=>{current.code=null;$("fIncludeCode").checked=false;updateLetter();};
+function readNotice(){
+  return {
+    id:current.id,
+    date:$("fDate").value,
+    ownerName:$("fOwner").value.trim(),
+    ownerAddress:$("fOwnerAddr").value.trim(),
+    propertyAddress:$("fProperty").value.trim(),
+    rented:$("fRented").checked,
+    sender:$("fSender").value,
+    condition:$("fCondition").value.trim(),
+    includeCode:$("fIncludeCode").checked&&!!current.code,
+    code:current.code?{section:current.code.section,title:current.code.title,summary:current.code.summary}:null,
+    notes:$("fNotes").value.trim()
+  };
+}
+function updateLetter(){
+  const n=readNotice();
+  $("letterPreview").textContent=buildLetter(n,settings,prefs.lang);
+  $("codeLineHint").textContent=current.code
+    ?"Code line: "+letterLine(current.code,prefs.lang)
+    :"No code picked yet — the letter works fine without one.";
+}
+["fCondition","fDate","fOwner","fOwnerAddr","fProperty","fNotes"].forEach(id=>$(id).addEventListener("input",updateLetter));
+["fRented","fSender","fIncludeCode"].forEach(id=>$(id).addEventListener("change",updateLetter));
+$("printBtn").onclick=()=>{
+  $("printArea").innerHTML="";const pd=document.createElement("div");pd.className="print-letter";pd.textContent=buildLetter(readNotice(),settings,prefs.lang);$("printArea").appendChild(pd);
+  window.print();
+};
+$("copyLetter").onclick=()=>copyText(buildLetter(readNotice(),settings,prefs.lang),"Letter copied");
+$("downloadLetter").onclick=()=>{
+  const n=readNotice();
+  const name="courtesy-notice-"+(n.propertyAddress?n.propertyAddress.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,""):"letter")+".txt";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([buildLetter(n,settings,prefs.lang)],{type:"text/plain"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Letter downloaded");
+};
+$("saveNotice").onclick=()=>{
+  const n=readNotice();
+  if(typeof pendingPhoto!=="undefined"&&pendingPhoto){n.photo=pendingPhoto;pendingPhoto=null;}
+  n.savedAt=new Date().toISOString();
+  if(n.id){const i=notices.findIndex(x=>x.id===n.id);if(i>=0)notices[i]=n;else notices.unshift(n);}
+  else{n.id="n"+Date.now();current.id=n.id;notices.unshift(n);}
+  lsSet(LS.notices,notices);renderSaved();
+  toast("Draft saved on this device");
+};
+$("newNotice").onclick=()=>{
+  current={id:null,code:null};
+  ["fCondition","fOwner","fOwnerAddr","fProperty","fNotes"].forEach(id=>$(id).value="");
+  $("fRented").checked=false;$("fIncludeCode").checked=true;
+  $("fDate").value=new Date().toISOString().slice(0,10);
+  updateLetter();toast("New notice started");
+};
+
+/* ---- Walk Checklist ---- */
+function renderChecklist(){
+  const box=$("checklist");box.innerHTML="";
+  const byTopic={};
+  confirmedCodes().forEach(c=>{(byTopic[c.topic]=byTopic[c.topic]||[]).push(c);});
+  Object.keys(byTopic).forEach(t=>{
+    const g=document.createElement("div");g.className="checkgroup";
+    const h=document.createElement("h3");h.textContent=t;g.appendChild(h);
+    byTopic[t].forEach(c=>{
+      const item=document.createElement("div");item.className="checkitem";
+      const p=document.createElement("p");
+      p.innerHTML="<b></b> — <span></span>";
+      p.querySelector("b").textContent="§ "+c.section+" "+localizedCode(c,prefs.lang).title;
+      p.querySelector("span").textContent=localizedCode(c,prefs.lang).walk_example;
+      item.appendChild(p);
+      const row=document.createElement("div");row.className="btnrow";
+      const add=document.createElement("button");add.className="act secondary";add.textContent=t("addStop");
+      add.onclick=()=>{
+        const addr=$("walkAddress").value.trim();
+        if(!addr){toast("Type the stop's address first");$("walkAddress").focus();return;}
+        walkQueue.push({address:addr,notes:$("walkNotes").value.trim(),codeIndex:CODES.indexOf(c),addedAt:new Date().toISOString()});
+        lsSet(LS.walk,walkQueue);renderQueue();
+        $("walkAddress").value="";$("walkNotes").value="";
+        toast("Stop queued — "+walkQueue.length+" on this walk");
+      };
+      const start=document.createElement("button");start.className="act";start.textContent=t("startNotice");
+      start.onclick=()=>{
+        loadCondition(c,{propertyAddress:$("walkAddress").value.trim(),notes:$("walkNotes").value.trim()});
+        showPanel("builder");
+      };
+      row.appendChild(add);row.appendChild(start);
+      item.appendChild(row);g.appendChild(item);
+    });
+    box.appendChild(g);
+  });
+}
+function renderQueue(){
+  $("queueCount").textContent=walkQueue.length;
+  $("queueEmpty").hidden=walkQueue.length>0;
+  const box=$("queue");box.innerHTML="";
+  walkQueue.forEach((stop,i)=>{
+    const c=CODES[stop.codeIndex];
+    const b=document.createElement("button");b.className="queueitem";
+    const title=document.createElement("b");title.textContent=stop.address;
+    const sub=document.createElement("span");
+    sub.textContent=(c?"§ "+c.section+" — "+c.title:"Condition")+(stop.notes?" · "+stop.notes:"")+" — tap to build its letter";
+    b.appendChild(title);b.appendChild(sub);
+    b.onclick=()=>{
+      if(c)loadCondition(c,{propertyAddress:stop.address,notes:stop.notes});
+      showPanel("builder");
+    };
+    box.appendChild(b);
+  });
+}
+$("clearWalk").onclick=()=>{
+  if(!walkQueue.length){toast("Walk queue is already empty");return;}
+  if(!confirm("Clear all "+walkQueue.length+" queued stops?"))return;
+  walkQueue=[];lsSet(LS.walk,walkQueue);renderQueue();toast("Walk cleared");
+};
+
+/* ---- Saved Notices ---- */
+function renderSaved(){
+  $("savedEmpty").hidden=notices.length>0;
+  const box=$("savedList");box.innerHTML="";
+  notices.forEach(n=>{
+    const wrap=document.createElement("div");
+    const b=document.createElement("button");b.className="saveditem";
+    const title=document.createElement("b");
+    title.textContent=(n.propertyAddress||n.ownerName||"Untitled notice")+" — "+formatDate(n.date);
+    const sub=document.createElement("span");
+    sub.textContent=(n.code?"§ "+n.code.section+" "+n.code.title+" · ":"No code line · ")+(n.rented?"Rented copy · ":"")+"tap to reopen";
+    b.appendChild(title);b.appendChild(sub);
+    b.onclick=()=>openNotice(n);
+    const del=document.createElement("button");del.className="act danger";del.textContent="Delete this draft";
+    del.style.marginBottom="14px";
+    del.onclick=()=>{
+      if(!confirm("Delete this saved draft?"))return;
+      notices=notices.filter(x=>x.id!==n.id);lsSet(LS.notices,notices);renderSaved();toast("Draft deleted");
+    };
+    wrap.appendChild(b);wrap.appendChild(del);box.appendChild(wrap);
+  });
+}
+function openNotice(n){
+  current={id:n.id,code:n.code};
+  $("fDate").value=n.date||"";
+  $("fOwner").value=n.ownerName||"";
+  $("fOwnerAddr").value=n.ownerAddress||"";
+  $("fProperty").value=n.propertyAddress||"";
+  $("fRented").checked=!!n.rented;
+  $("fSender").value=n.sender||"A";
+  $("fCondition").value=n.condition||"";
+  $("fIncludeCode").checked=!!n.includeCode;
+  $("fNotes").value=n.notes||"";
+  updateLetter();showPanel("builder");
+}
+$("exportBtn").onclick=()=>{
+  if(!notices.length){toast("No saved notices to export");return;}
+  if(!confirm("This file will contain owner names and addresses. Only share it with team members who need it. Export anyway?"))return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),notices:notices.map(n=>{const c=Object.assign({},n);if(!$("includePhotos").checked)delete c.photo;return c;})},null,2)],{type:"application/json"}));
+  a.download="courtesy-notices-export.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(text=>{
+    try{
+      const data=JSON.parse(text);
+      const list=Array.isArray(data)?data:data.notices;
+      if(!Array.isArray(list))throw new Error("bad file");
+      let added=0;
+      list.forEach(n=>{
+        if(n&&typeof n==="object"){
+          if(!n.id||notices.some(x=>x.id===n.id))n.id="n"+Date.now()+"-"+added;
+          notices.unshift(n);added++;
+        }
+      });
+      lsSet(LS.notices,notices);renderSaved();
+      toast("Imported "+added+" draft"+(added===1?"":"s"));
+    }catch(err){toast("That file could not be imported");}
+    e.target.value="";
+  });
+});
+$("clearAll").onclick=()=>{
+  if(!confirm("Clear ALL saved notices, the walk queue, and settings from this device? This cannot be undone."))return;
+  notices=[];walkQueue=[];settings=Object.assign({},DEFAULT_SETTINGS);
+  Object.values(LS).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  current={id:null,code:null};
+  renderSaved();renderQueue();fillSettings();updateLetter();
+  toast("All data cleared from this device");
+};
+
+/* ---- Settings ---- */
+function fillSettings(){
+  $("sCommunity").value=settings.community;
+  $("sClubhouse").value=settings.clubhouse;
+  $("sCompliance").value=settings.compliancePhone;
+  $("sSenderAOrg").value=settings.senderAOrg;
+  $("sSenderAContact").value=settings.senderAContact;
+  $("sSenderBName").value=settings.senderBName;
+  $("sSenderBEmail").value=settings.senderBEmail;
+  $("footPhone").textContent=settings.compliancePhone;
+}
+$("saveSettings").onclick=()=>{
+  settings={
+    community:$("sCommunity").value.trim()||DEFAULT_SETTINGS.community,
+    clubhouse:$("sClubhouse").value.trim(),
+    compliancePhone:$("sCompliance").value.trim()||DEFAULT_SETTINGS.compliancePhone,
+    senderAOrg:$("sSenderAOrg").value.trim(),
+    senderAContact:$("sSenderAContact").value.trim(),
+    senderBName:$("sSenderBName").value.trim(),
+    senderBEmail:$("sSenderBEmail").value.trim()
+  };
+  lsSet(LS.settings,settings);fillSettings();updateLetter();
+  toast("Settings saved on this device");
+};
+$("resetSettings").onclick=()=>{
+  settings=Object.assign({},DEFAULT_SETTINGS);
+  lsSet(LS.settings,settings);fillSettings();updateLetter();
+  toast("Back to New World Estates defaults");
+};
+
+/* ---- Preferences: language + large print (persisted) ---- */
+let prefs=Object.assign({lang:"en",large:false},lsGet("courtesyToolset.prefs.v1",{}));
+const STRINGS={
+en:{tabSearch:"Code Search",tabBuilder:"Notice Builder",tabWalk:"Walk Checklist",tabSaved:"Saved Notices",tabBatch:"Batch & Streets",tabPhoto:"Photo Assist",tabChecker:"Plain English",tabHelp:"How to Use",tabSettings:"Settings",
+appSub:"Find a confirmed Glendale city rule, build a friendly courtesy letter, and keep a walk list — all on this device. A courtesy note is not a violation notice, and no fine follows from it.",
+langBtn:"Español",largeBtn:"Large print",largeOn:"Large print: on",
+batchTitle:"Batch letters, labels & street route",batchHint:"Built from saved drafts plus queued walk stops, on this device only. Walk stops have no owner name yet — fill that in before mailing, or address them to “Resident.”",
+printAll:"Print all letters",printLabels:"Print mailing labels (Avery 5160)",copyEnvelopes:"Copy envelope-address list",
+labelsHint:"Labels: Avery 5160 layout — 30 labels per sheet, 1″ × 2⅝″. Print at 100% scale, no “fit to page.” Test on plain paper first.",
+streetTitle:"Street view — route order",streetHint:"Stops grouped by street, then house number. Repeat counts come only from saved drafts on this device. No map, no outside lookup.",
+photoTitle:"Photo assist",photoPrivacy:"Your photo stays on this device and is never uploaded by default. This tool does not identify people. A suggestion is only a suggestion — a person must confirm the condition before any letter is built.",
+photoPick:"Take or pick a photo of the condition",photoKeywords:"What is in the photo? Tap all that apply",photoSuggest:"Suggest conditions",
+photoAttachTitle:"Attach to a stop note",photoStopAddr:"Stop address",photoNote:"Note about this photo",photoAttach:"Attach photo + note to next saved draft",
+photoAttachHint:"Attached photos are never printed in the letter and are left out of exports unless you explicitly tick “include photos” in Saved Notices.",
+photoEndpointTitle:"Optional: your own local vision model",photoEndpointHint:"Leave blank to stay fully offline (recommended for the team). Only if you run a vision model on your own home network, paste its endpoint here — the photo is sent only when you tap the button below, and only to that address.",
+photoEndpoint:"Local endpoint URL (blank = off)",photoSend:"Send photo to my local endpoint",
+checkerTitle:"Plain-English checker",checkerHint:"Offline, rule-based check for tone and readability. It never invents a code citation — the code line can only come from the verified dataset in the Notice Builder.",
+checkerLabel:"Letter or condition text to check",checkerLoad:"Load current letter",checkerRun:"Check it",checkerSoften:"Soften harsh words",
+checkerOutLabel:"Edited version (yours to change)",checkerApply:"Use as the condition text",checkerCopy:"Copy edited text",
+checkerOllamaTitle:"Optional: your own local Ollama rewrite",checkerOllamaHint:"Leave blank to stay fully offline. If you run Ollama on your own network, paste its base URL (for example http://localhost:11434) — text is sent only when you tap rewrite, and only there. Always re-check the result; keep the code line from the verified dataset.",
+checkerOllama:"Local Ollama URL (blank = off)",checkerModel:"Model name",checkerRewrite:"Rewrite with my local model",
+confirmed:"✓ Confirmed",unverified:"Unverified lead",copyLine:"Copy letter line",startNotice:"Start notice",verifyFirst:"Verify before using",notReady:"Not letter-ready",
+onWalk:"On a walk you might see",checked:"Checked",officialSource:"Official source",addStop:"Add stop",
+includePhotos:"Include attached photos in export (larger file; photos of homes)",updateReady:"A new version is ready.",updateNow:"Update now",
+repeat:"saved draft(s) at this address",noBatch:"Nothing to batch yet — save a draft or queue a walk stop.",batchCount:"letter(s) ready (saved drafts + walk stops)",
+confirmSuggestion:"Confirm — build notice with this",suggested:"Suggested (confirm before use):",noSuggestion:"No confirmed condition matches those keywords. Try Code Search.",
+photoAttached:"Photo attached — it will be saved with the next draft, never printed.",endpointBlank:"Endpoint is blank, so nothing was sent. The keyword picker above works fully offline.",
+checkerOk:"Looks friendly and readable. Still give it a human read before sending.",useCondition:"Condition text updated in the Notice Builder."},
+es:{tabSearch:"Buscar códigos",tabBuilder:"Crear aviso",tabWalk:"Lista de caminata",tabSaved:"Avisos guardados",tabBatch:"Lote y calles",tabPhoto:"Ayuda con foto",tabChecker:"Lenguaje sencillo",tabHelp:"Cómo usar",tabSettings:"Ajustes",
+appSub:"Encuentre una regla confirmada de la Ciudad de Glendale, cree una carta amistosa de cortesía y mantenga una lista de caminata — todo en este dispositivo. Una nota de cortesía no es un aviso de infracción, y ninguna multa resulta de ella.",
+langBtn:"English",largeBtn:"Letra grande",largeOn:"Letra grande: activada",
+batchTitle:"Cartas en lote, etiquetas y ruta por calle",batchHint:"Creado desde borradores guardados y paradas en cola, solo en este dispositivo. Las paradas aún no tienen nombre del propietario — complételo antes de enviar, o diríjalas a “Residente”.",
+printAll:"Imprimir todas las cartas",printLabels:"Imprimir etiquetas (Avery 5160)",copyEnvelopes:"Copiar lista de direcciones para sobres",
+labelsHint:"Etiquetas: formato Avery 5160 — 30 por hoja, 1″ × 2⅝″. Imprima al 100%, sin “ajustar a la página”. Pruebe primero en papel normal.",
+streetTitle:"Vista por calle — orden de ruta",streetHint:"Paradas agrupadas por calle y luego por número de casa. Los conteos de repetición vienen solo de borradores en este dispositivo. Sin mapa, sin consultas externas.",
+photoTitle:"Ayuda con foto",photoPrivacy:"Su foto permanece en este dispositivo y nunca se sube por defecto. Esta herramienta no identifica personas. Una sugerencia es solo una sugerencia — una persona debe confirmar la condición antes de crear cualquier carta.",
+photoPick:"Tome o elija una foto de la condición",photoKeywords:"¿Qué hay en la foto? Toque todo lo que aplique",photoSuggest:"Sugerir condiciones",
+photoAttachTitle:"Adjuntar a una nota de parada",photoStopAddr:"Dirección de la parada",photoNote:"Nota sobre esta foto",photoAttach:"Adjuntar foto + nota al próximo borrador guardado",
+photoAttachHint:"Las fotos adjuntas nunca se imprimen en la carta y se excluyen de las exportaciones salvo que marque explícitamente “incluir fotos” en Avisos guardados.",
+photoEndpointTitle:"Opcional: su propio modelo de visión local",photoEndpointHint:"Déjelo en blanco para permanecer totalmente sin conexión (recomendado para el equipo). Solo si ejecuta un modelo de visión en su red doméstica, pegue su dirección aquí — la foto se envía solo cuando toca el botón, y solo a esa dirección.",
+photoEndpoint:"URL del endpoint local (en blanco = apagado)",photoSend:"Enviar foto a mi endpoint local",
+checkerTitle:"Revisor de lenguaje sencillo",checkerHint:"Revisión sin conexión, basada en reglas, de tono y legibilidad. Nunca inventa una cita de código — la línea de código solo puede venir del conjunto verificado en Crear aviso.",
+checkerLabel:"Texto de carta o condición a revisar",checkerLoad:"Cargar carta actual",checkerRun:"Revisar",checkerSoften:"Suavizar palabras duras",
+checkerOutLabel:"Versión editada (puede cambiarla)",checkerApply:"Usar como texto de la condición",checkerCopy:"Copiar texto editado",
+checkerOllamaTitle:"Opcional: reescritura con su Ollama local",checkerOllamaHint:"Déjelo en blanco para permanecer totalmente sin conexión. Si ejecuta Ollama en su red, pegue su URL base (por ejemplo http://localhost:11434) — el texto se envía solo cuando toca reescribir, y solo allí. Vuelva a revisar el resultado; mantenga la línea de código del conjunto verificado.",
+checkerOllama:"URL de Ollama local (en blanco = apagado)",checkerModel:"Nombre del modelo",checkerRewrite:"Reescribir con mi modelo local",
+confirmed:"✓ Confirmado",unverified:"Dato sin verificar",copyLine:"Copiar línea para la carta",startNotice:"Iniciar aviso",verifyFirst:"Verificar antes de usar",notReady:"No listo para carta",
+onWalk:"En una caminata podría ver",checked:"Verificado",officialSource:"Fuente oficial",addStop:"Añadir parada",
+includePhotos:"Incluir fotos adjuntas en la exportación (archivo más grande; fotos de hogares)",updateReady:"Hay una versión nueva lista.",updateNow:"Actualizar ahora",
+repeat:"borrador(es) guardado(s) en esta dirección",noBatch:"Nada para el lote todavía — guarde un borrador o añada una parada.",batchCount:"carta(s) lista(s) (borradores + paradas)",
+confirmSuggestion:"Confirmar — crear aviso con esto",suggested:"Sugerido (confirme antes de usar):",noSuggestion:"Ninguna condición confirmada coincide con esas palabras. Pruebe Buscar códigos.",
+photoAttached:"Foto adjunta — se guardará con el próximo borrador, nunca se imprimirá.",endpointBlank:"El endpoint está en blanco, así que no se envió nada. El selector de palabras funciona sin conexión.",
+checkerOk:"Se ve amistoso y legible. Aun así, léalo una persona antes de enviar.",useCondition:"Texto de la condición actualizado en Crear aviso."}};
+function t(k){return (STRINGS[prefs.lang]&&STRINGS[prefs.lang][k])||STRINGS.en[k]||k;}
+function applyPrefs(){
+  document.documentElement.lang=prefs.lang;
+  document.body.classList.toggle("large",!!prefs.large);
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  $("langBtn").textContent=t("langBtn");
+  $("largeBtn").textContent=prefs.large?t("largeOn"):t("largeBtn");
+  try{localStorage.setItem("courtesyToolset.prefs.v1",JSON.stringify(prefs));}catch(e){}
+}
+$("langBtn").onclick=()=>{prefs.lang=prefs.lang==="es"?"en":"es";applyPrefs();renderSearch();renderChecklist();renderQueue();renderSaved();renderBatch();updateLetter();};
+$("largeBtn").onclick=()=>{prefs.large=!prefs.large;applyPrefs();};
+
+/* ---- Batch & street view ---- */
+function batchNotices(){
+  const today=new Date().toISOString().slice(0,10);
+  return notices.concat(walkQueue.map(s=>noticeFromStop(s,today)));
+}
+function renderBatch(){
+  const list=batchNotices();
+  $("batchCount").textContent=list.length?list.length+" "+t("batchCount"):t("noBatch");
+  const counts=repeatCounts(notices);
+  const items=walkQueue.map(s=>({address:s.address,label:(CODES[s.codeIndex]?"§ "+CODES[s.codeIndex].section+" — "+localizedCode(CODES[s.codeIndex],prefs.lang).title:"")}))
+    .concat(notices.map(n=>({address:n.propertyAddress||"",label:n.code?"§ "+n.code.section+" — "+localizedCode(n.code,prefs.lang).title:""})))
+    .filter(x=>x.address);
+  const box=$("streetView");box.innerHTML="";
+  groupByStreet(items).forEach(g=>{
+    const h=document.createElement("h3");h.textContent=g.street;h.style.textTransform="capitalize";box.appendChild(h);
+    g.items.forEach(it=>{
+      const d=document.createElement("div");d.className="checkitem";
+      const key=it.address.trim().toLowerCase().replace(/\s+/g," ");
+      const rep=counts[key]&&counts[key].total>1?" · ↻ "+counts[key].total+" "+t("repeat"):"";
+      d.textContent=it.address+(it.label?" — "+it.label:"")+rep;
+      box.appendChild(d);
+    });
+  });
+}
+$("printAllBtn").onclick=()=>{
+  const list=batchNotices();if(!list.length){toast(t("noBatch"));return;}
+  const pa=$("printArea");pa.innerHTML="";
+  batchLetters(list,settings,prefs.lang).forEach(text=>{
+    const d=document.createElement("div");d.className="print-letter";d.textContent=text;pa.appendChild(d);
+  });
+  window.print();
+};
+$("printLabelsBtn").onclick=()=>{
+  const labels=mailingLabels(batchNotices());if(!labels.length){toast(t("noBatch"));return;}
+  const pa=$("printArea");pa.innerHTML="";
+  const sheet=document.createElement("div");sheet.className="label-sheet";
+  labels.forEach(text=>{const d=document.createElement("div");d.className="mail-label";d.textContent=text;sheet.appendChild(d);});
+  pa.appendChild(sheet);window.print();
+};
+$("copyEnvelopesBtn").onclick=()=>{
+  const lines=envelopeLines(batchNotices());if(!lines.length){toast(t("noBatch"));return;}
+  copyText(lines.join("\n\n"),"Envelope list copied ("+lines.length+")");
+};
+
+/* ---- Photo assist ---- */
+let photoDataUrl=null,photoName="",pendingPhoto=null;
+const photoKeys=new Set();
+Object.keys(PHOTO_KEYWORDS).forEach(k=>{
+  const b=document.createElement("button");b.className="chip";b.textContent=k;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{photoKeys.has(k)?photoKeys.delete(k):photoKeys.add(k);b.setAttribute("aria-pressed",photoKeys.has(k)?"true":"false");};
+  $("photoChips").appendChild(b);
+});
+$("photoFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;photoName=f.name;
+  const r=new FileReader();
+  r.onload=()=>{photoDataUrl=r.result;$("photoPreview").src=photoDataUrl;$("photoPreviewWrap").hidden=false;};
+  r.readAsDataURL(f);
+});
+$("photoSuggestBtn").onclick=()=>{
+  const list=suggestCodesForKeywords([...photoKeys]);
+  const box=$("photoSuggestions");box.innerHTML="";
+  if(!list.length){box.textContent=t("noSuggestion");return;}
+  const h=document.createElement("p");h.innerHTML="<b></b>";h.querySelector("b").textContent=t("suggested");box.appendChild(h);
+  list.slice(0,8).forEach(c=>{
+    const d=document.createElement("div");d.className="checkitem";
+    const p=document.createElement("p");p.textContent="§ "+c.section+" — "+localizedCode(c,prefs.lang).title;d.appendChild(p);
+    const b=document.createElement("button");b.className="act";b.textContent=t("confirmSuggestion");
+    b.onclick=()=>{loadCondition(c,{propertyAddress:$("photoStopAddr").value.trim(),notes:$("photoNote").value.trim()});showPanel("builder");};
+    d.appendChild(b);box.appendChild(d);
+  });
+};
+$("photoAttachBtn").onclick=()=>{
+  if(!photoDataUrl){toast("Pick a photo first");return;}
+  pendingPhoto={name:photoName,dataUrl:photoDataUrl,address:$("photoStopAddr").value.trim(),note:$("photoNote").value.trim(),attachedAt:new Date().toISOString()};
+  toast(t("photoAttached"));
+};
+$("photoSendBtn").onclick=async()=>{
+  const url=$("photoEndpoint").value.trim();
+  if(!url){$("photoEndpointResult").textContent=t("endpointBlank");return;}
+  if(!photoDataUrl){toast("Pick a photo first");return;}
+  if(!confirm("Send this photo to "+url+" ? Only do this for a model on your own network."))return;
+  try{
+    const blob=await (await fetch(photoDataUrl)).blob();
+    const fd=new FormData();fd.append("image",blob,photoName||"photo.jpg");
+    fd.append("prompt","Describe the property condition visible. Do not identify any people.");
+    const res=await fetch(url,{method:"POST",body:fd});
+    $("photoEndpointResult").textContent="Local model replied ("+res.status+"): "+(await res.text()).slice(0,600)+" — a person must still confirm the condition.";
+  }catch(err){$("photoEndpointResult").textContent="Could not reach that endpoint. Nothing else was sent; the keyword picker still works offline.";}
+};
+
+/* ---- Plain-English checker UI ---- */
+$("checkerLoadBtn").onclick=()=>{$("checkerText").value=buildLetter(readNotice(),settings,prefs.lang);$("checkerOut").value=$("checkerText").value;};
+$("checkerRunBtn").onclick=()=>{
+  const r=checkPlainEnglish($("checkerText").value);
+  const box=$("checkerResult");box.innerHTML="";
+  const stats=document.createElement("p");stats.className="hint";
+  stats.textContent=r.words+" words · "+r.sentences+" sentences · avg "+r.avgWordsPerSentence+" words/sentence"+
+    (r.flesch!==null?" · Flesch reading ease "+r.flesch+" · approx. grade "+r.grade:"")+
+    " · friendly opener: "+(r.friendlyOpener?"yes":"not found");
+  box.appendChild(stats);
+  if(r.ok){const p=document.createElement("p");p.className="privacy";p.textContent=t("checkerOk");box.appendChild(p);}
+  r.issues.forEach(i=>{const p=document.createElement("p");p.className="warn";p.textContent=i;box.appendChild(p);});
+  if(!$("checkerOut").value)$("checkerOut").value=$("checkerText").value;
+};
+$("checkerSoftenBtn").onclick=()=>{$("checkerOut").value=softenText($("checkerText").value);toast("Softened draft ready below — edit freely");};
+$("checkerApplyBtn").onclick=()=>{$("fCondition").value=$("checkerOut").value.trim();updateLetter();toast(t("useCondition"));};
+$("checkerCopyBtn").onclick=()=>copyText($("checkerOut").value,"Edited text copied");
+$("ollamaBtn").onclick=async()=>{
+  const base=$("ollamaEndpoint").value.trim().replace(/\/$/,"");
+  if(!base){$("ollamaResult").textContent=t("endpointBlank");return;}
+  if(!confirm("Send this text to "+base+" for a rewrite? Only do this for Ollama on your own network."))return;
+  try{
+    const res=await fetch(base+"/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:$("ollamaModel").value.trim()||"llama3.1",stream:false,
+        prompt:"Rewrite this courtesy note in plain, friendly English. Keep it kind, short sentences, no threats, no fines. Do NOT invent or change any code citation or section number; leave citation lines exactly as-is:\n\n"+$("checkerText").value})});
+    const data=await res.json();
+    if(data.response){$("checkerOut").value=data.response.trim();$("ollamaResult").textContent="Rewrite ready below — re-check it, and keep the code line from the verified dataset.";}
+    else $("ollamaResult").textContent="Local model returned no text.";
+  }catch(err){$("ollamaResult").textContent="Could not reach that Ollama endpoint. The offline checker above still works.";}
+};
+
+/* ---- PWA: register service worker only when hosted over http(s) ---- */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    reg.addEventListener("updatefound",()=>{
+      const nw=reg.installing;if(!nw)return;
+      nw.addEventListener("statechange",()=>{
+        if(nw.state==="installed"&&navigator.serviceWorker.controller){
+          const bar=$("updateBar");bar.hidden=false;
+          $("updateText").textContent=t("updateReady");$("updateBtn").textContent=t("updateNow");
+          $("updateBtn").onclick=()=>{nw.postMessage({type:"SKIP_WAITING"});};
+        }
+      });
+    });
+  }).catch(()=>{});
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload();}});
+}
+
+/* ---- Init ---- */
+$("fDate").value=new Date().toISOString().slice(0,10);
+applyPrefs();renderSearch();renderCondPick();renderBatch();renderChecklist();renderQueue();renderSaved();fillSettings();updateLetter();
+}
+</script>
+</body>
+</html>
