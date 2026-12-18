@@ -100,6 +100,7 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
 <button class="tab" role="tab" data-panel="builder" aria-selected="false" data-i18n="tabBuilder">Notice Builder</button>
 <button class="tab" role="tab" data-panel="walk" aria-selected="false" data-i18n="tabWalk">Walk Checklist</button>
 <button class="tab" role="tab" data-panel="saved" aria-selected="false" data-i18n="tabSaved">Saved Notices</button>
+<button class="tab" role="tab" data-panel="addresses" aria-selected="false" data-i18n="tabAddresses">Address Book</button>
 <button class="tab" role="tab" data-panel="batch" aria-selected="false" data-i18n="tabBatch">Batch &amp; Streets</button>
 <button class="tab" role="tab" data-panel="photo" aria-selected="false" data-i18n="tabPhoto">Photo Assist</button>
 <button class="tab" role="tab" data-panel="checker" aria-selected="false" data-i18n="tabChecker">Plain English</button>
@@ -149,6 +150,12 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
     <textarea id="fOwnerAddr" style="min-height:64px" placeholder="Street, City, ST ZIP"></textarea>
     <label for="fProperty">Property address</label>
     <input id="fProperty" type="text" autocomplete="off" placeholder="Street address in the neighborhood">
+    <label for="fLot" data-i18n="lotNumber">Lot number (optional)</label>
+    <input id="fLot" type="text" autocomplete="off" placeholder="e.g. 42">
+    <label class="toggle"><input type="checkbox" id="fIncludeLot" checked> <span data-i18n="includeLot">Show lot line in the letter address block</span></label>
+    <label for="fAddrSearch" data-i18n="addrQuickSearch">Address book lookup (lot, address, or owner)</label>
+    <input id="fAddrSearch" type="search" autocomplete="off" placeholder="Type a lot number or street…">
+    <div id="builderAddrResults"></div>
     <label class="toggle"><input type="checkbox" id="fRented"> Rented home — send a copy to the resident too</label>
 
     <label for="fSender">Who is sending it?</label>
@@ -181,7 +188,10 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
   <div class="box">
     <h2>This walk</h2>
     <label for="walkAddress">Address of the stop you're at</label>
-    <input id="walkAddress" type="text" autocomplete="off" placeholder="Street address">
+    <input id="walkAddress" type="text" autocomplete="off" placeholder="Street address or lot number">
+    <label for="walkLot" data-i18n="lotNumber">Lot number (optional)</label>
+    <input id="walkLot" type="text" autocomplete="off" placeholder="e.g. 42">
+    <div id="walkAddrSuggest"></div>
     <label for="walkNotes">Notes for this stop</label>
     <textarea id="walkNotes" style="min-height:64px" placeholder="Optional — gate code reminders stay off paper; keep it simple"></textarea>
     <p class="hint">Tap <b>Add stop</b> on a condition below to queue it with this address, or <b>Start notice</b> to build its letter right away.</p>
@@ -210,7 +220,60 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
     </div>
     <h3>Erase everything</h3>
     <div class="btnrow"><button class="act danger" id="clearAll" type="button">Clear all data on this device</button></div>
-    <p class="hint">Clears saved notices, the walk queue, and settings from this browser. It cannot be undone.</p>
+    <p class="hint">Clears saved notices, the walk queue, and settings from this browser. It cannot be undone. The address book is kept — clear it separately in the Address Book tab.</p>
+  </div>
+</section>
+
+<!-- ADDRESS BOOK -->
+<section class="panel" id="panel-addresses">
+  <div class="box">
+    <h2 data-i18n="addrTitle">Local address book</h2>
+    <p class="privacy" data-i18n="addrPrivacy">Private by design: the address book lives only in this browser on this device and never leaves it. The public app ships empty — your team loads its own list here. Nothing is uploaded, synced, or tracked.</p>
+    <p class="warn" data-i18n="addrExportWarn">Heads up: an exported address book contains lot numbers, owner names, and addresses. Treat it like a sheet of paper with addresses on it — only share it with team members who need it.</p>
+    <label for="abSearch" data-i18n="addrSearch">Search by lot, address, or owner — tap a result to fill the Notice Builder</label>
+    <input id="abSearch" type="search" autocomplete="off" placeholder="Lot, street, or owner name…">
+    <p class="count" id="abCount" aria-live="polite"></p>
+    <div id="abList"></div>
+    <div class="empty" id="abEmpty">No address book entries on this device yet. Import a CSV below, add one by hand, or load the fictional DEMO sample to try it.</div>
+  </div>
+  <div class="box">
+    <h3 data-i18n="addrImportTitle">Import a CSV list</h3>
+    <p class="hint">Columns can be in any order. Recognized headings: lot, property_address (or address), owner_name (or owner), owner_mailing (or mailing_address), renter / rented (yes/no), resident_name. You will see a preview — including any problem rows — before anything is saved.</p>
+    <div class="btnrow">
+      <button class="act secondary" id="abImportBtn" type="button">Choose CSV or JSON file</button>
+      <input type="file" id="abImportFile" accept=".csv,.json,text/csv,application/json" hidden>
+      <button class="act secondary" id="abSampleBtn" type="button">Download sample CSV (fictional DEMO)</button>
+      <button class="act secondary" id="abDemoBtn" type="button">Load DEMO sample entries</button>
+      <button class="act secondary" id="abRemoveDemoBtn" type="button">Remove DEMO entries</button>
+    </div>
+    <div id="abImportPreview"></div>
+  </div>
+  <div class="box">
+    <h3 id="abFormTitle">Add an entry by hand</h3>
+    <label for="abLot" data-i18n="lotNumber">Lot number (optional)</label>
+    <input id="abLot" type="text" autocomplete="off">
+    <label for="abProperty">Property address</label>
+    <input id="abProperty" type="text" autocomplete="off">
+    <label for="abOwner">Owner name</label>
+    <input id="abOwner" type="text" autocomplete="off">
+    <label for="abMailing">Owner mailing address</label>
+    <textarea id="abMailing" style="min-height:64px"></textarea>
+    <label for="abResident">Resident name (optional)</label>
+    <input id="abResident" type="text" autocomplete="off">
+    <label class="toggle"><input type="checkbox" id="abRented"> Rented home — resident copy too</label>
+    <div class="btnrow">
+      <button class="act" id="abSaveBtn" type="button">Save entry on this device</button>
+      <button class="act secondary" id="abCancelEditBtn" type="button" hidden>Cancel edit</button>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Move or erase the address book</h3>
+    <div class="btnrow">
+      <button class="act secondary" id="abExportJsonBtn" type="button">Export address book JSON</button>
+      <button class="act secondary" id="abExportCsvBtn" type="button">Export address book CSV</button>
+    </div>
+    <div class="btnrow" style="margin-top:12px"><button class="act danger" id="abClearBtn" type="button">Clear address book only</button></div>
+    <p class="hint">Clearing the address book does not touch saved notices or the walk queue — those have their own clear button in Saved Notices.</p>
   </div>
 </section>
 
@@ -234,6 +297,8 @@ input[type=file]{width:100%;font-size:16px;padding:12px;border:2px dashed #cdb89
     <p><b>Batch &amp; Streets</b> prints every saved draft and queued stop (one letter per page), Avery 5160 mailing labels, and a copyable envelope list, plus a street-by-street route order with repeat-address counts from this device. <b>Photo Assist</b> keeps photos on this device, suggests conditions from keywords you tap, and always needs a person to confirm. <b>Plain English</b> checks tone and readability offline. Use the <b>Español / English</b> and <b>Large print</b> buttons at the top any time — your choice is remembered on this device.</p>
     <h3>Privacy</h3>
     <p>Everything you type — addresses included — stays in this browser on this device. Nothing is sent anywhere. Exported files do contain addresses, so handle them carefully, and use <b>Clear all data</b> when a device changes hands.</p>
+    <h3>Address book &amp; lot numbers</h3>
+    <p>The <b>Address Book</b> tab holds your team list (lot, property address, owner, mailing address, rented flag) on this device only — the public app ships empty, and your team loads its own CSV. Search by lot, address, or owner and tap a result to fill the Notice Builder; typing a lot or address on the Walk Checklist suggests matches too. Lot numbers are always optional, appear in the letter address block only when filled (untick to hide), and print on mailing labels. Exporting the address book creates a sensitive file — share it only with team members who need it, and clear it separately from saved notices when a device changes hands.</p>
   </div>
 </section>
 
@@ -420,6 +485,7 @@ function buildLetter(n,s,lang){
   L.push(n.ownerAddress||(es?"[Dirección postal del propietario]":"[Owner mailing address]"));
   if(n.rented){L.push("");L.push((es?"Copia para: Residente, ":"Copy to: Resident, ")+(n.propertyAddress||(es?"[Dirección de la propiedad]":"[Property address]")));}
   else if(n.propertyAddress){L.push("");L.push((es?"Propiedad: ":"Property: ")+n.propertyAddress);}
+  if(n.lot&&n.includeLot!==false){L.push((es?"Lote ":"Lot ")+n.lot);}
   L.push("");L.push(es?"Una nota amistosa de cortesía":"A Friendly Courtesy Note");L.push("");
   L.push(es?"Estimado vecino o vecina:":"Dear Neighbor,");L.push("");
   L.push(es?"Esta es una nota amistosa de cortesía de su asociación de propietarios. No es un aviso de infracción, y ninguna multa u otra acción resultará de ella.":"This is a friendly courtesy note from your homeowners' association. It is not a violation notice, and no fine or other action will follow from it.");
@@ -440,7 +506,7 @@ function buildLetter(n,s,lang){
 /* ---- Batch / labels / envelope (pure) ---- */
 function noticeFromStop(stop,date){
   const c=CODES[stop.codeIndex];
-  return{date:date||"",ownerName:"",ownerAddress:"",propertyAddress:stop.address||"",rented:false,sender:"A",
+  return{date:date||"",lot:stop.lot||"",includeLot:true,ownerName:stop.ownerName||"",ownerAddress:stop.ownerAddress||"",propertyAddress:stop.address||"",rented:!!stop.rented,sender:"A",
     condition:c?c.walk_example:"",includeCode:!!(c&&c.confirmed),
     code:(c&&c.confirmed)?{section:c.section,title:c.title,summary:c.summary}:null,notes:stop.notes||""};
 }
@@ -454,7 +520,16 @@ function envelopeLines(notices){
   });
   return lines;
 }
-function mailingLabels(notices){return envelopeLines(notices);}
+function mailingLabels(notices){
+  const labels=[];
+  notices.forEach(n=>{
+    const lotLine=n.lot?("Lot "+n.lot):null;
+    if(n.ownerName||n.ownerAddress){const parts=[n.ownerName||""];if(lotLine)parts.push(lotLine);if(n.ownerAddress)parts.push(n.ownerAddress);labels.push(parts.filter(Boolean).join("\n"));}
+    else if(n.propertyAddress){const parts=["Resident"];if(lotLine)parts.push(lotLine);parts.push(n.propertyAddress);labels.push(parts.join("\n"));}
+    if(n.rented&&n.propertyAddress){const parts=["Resident"];if(lotLine)parts.push(lotLine);parts.push(n.propertyAddress);labels.push(parts.join("\n"));}
+  });
+  return labels;
+}
 /* ---- Street view (pure) ---- */
 function parseAddress(addr){
   const raw=String(addr||"").trim();
@@ -537,16 +612,106 @@ function suggestCodesForKeywords(keys){
   return CODES.filter(c=>c.confirmed&&terms.some(t=>(c.title+" "+c.summary+" "+c.keywords+" "+c.walk_example).toLowerCase().includes(t)));
 }
 
-if(typeof module!=="undefined"&&module.exports){module.exports={CODES,CONFIG,ES_CODES,DEFAULT_SETTINGS,letterLine,buildLetter,formatDate,noticeFromStop,batchLetters,envelopeLines,mailingLabels,parseAddress,sortByStreet,groupByStreet,repeatCounts,checkPlainEnglish,softenText,suggestCodesForKeywords,localizedCode};}
+
+/* ---- Local address book (pure): CSV parse/map/search/export ---- */
+const ADDRESS_HEADER_ALIASES={
+  lot:["lot","lot_number","lot_no","lot_num","lotnumber","parcel","parcel_id"],
+  propertyAddress:["property_address","property","address","street_address","home_address","propertyaddress"],
+  ownerName:["owner_name","owner","ownername","name"],
+  ownerAddress:["owner_mailing","owner_mailing_address","mailing_address","mailing","owner_address","mailingaddress"],
+  rented:["renter","rented","is_rented","tenant","rental"],
+  residentName:["resident_name","resident","tenant_name","occupant"]
+};
+function normalizeHeader(h){return String(h||"").trim().toLowerCase().replace(/[\s-]+/g,"_").replace(/[^a-z0-9_]/g,"");}
+function parseCSV(text){
+  const rows=[];let row=[],field="",inQuotes=false;
+  const src=String(text||"").replace(/^\uFEFF/,"");
+  for(let i=0;i<src.length;i++){
+    const ch=src[i];
+    if(inQuotes){
+      if(ch==='"'){if(src[i+1]==='"'){field+='"';i++;}else inQuotes=false;}
+      else field+=ch;
+    }else if(ch==='"'&&field===""){inQuotes=true;}
+    else if(ch===","){row.push(field);field="";}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&src[i+1]==="\n")i++;
+      row.push(field);field="";rows.push(row);row=[];
+    }else field+=ch;
+  }
+  if(field!==""||row.length){row.push(field);rows.push(row);}
+  return rows.filter(r=>r.some(c=>String(c).trim()!==""));
+}
+function parseRented(v){
+  const t=String(v==null?"":v).trim().toLowerCase();
+  if(["yes","y","true","1","rented","renter","tenant","si","sí"].includes(t))return true;
+  if(["no","n","false","0","owner","owner-occupied",""].includes(t))return false;
+  return null;
+}
+function mapAddressRows(rows){
+  const entries=[],errors=[];let mapping={},startRow=0;
+  if(!rows.length)return{entries,errors:[{row:0,reason:"File is empty"}],mapping};
+  const header=rows[0].map(normalizeHeader);
+  const recognized={};
+  Object.keys(ADDRESS_HEADER_ALIASES).forEach(field=>{
+    const idx=header.findIndex(h=>ADDRESS_HEADER_ALIASES[field].includes(h));
+    if(idx>=0)recognized[field]=idx;
+  });
+  if(Object.keys(recognized).length>=2&&(recognized.lot!==undefined||recognized.propertyAddress!==undefined)){
+    mapping=recognized;startRow=1;
+  }else{
+    mapping={lot:0,propertyAddress:1,ownerName:2,ownerAddress:3,rented:4,residentName:5};
+    errors.push({row:1,reason:"No recognized header row — assumed column order: lot, property_address, owner_name, owner_mailing, renter, resident_name"});
+  }
+  const width=Math.max(...Object.values(mapping))+1;
+  for(let r=startRow;r<rows.length;r++){
+    const cells=rows[r];
+    if(cells.length>Math.max(width,header.length)&&startRow===1){errors.push({row:r+1,reason:"Too many columns ("+cells.length+") — check for unquoted commas"});continue;}
+    const get=f=>mapping[f]!==undefined?String(cells[mapping[f]]||"").trim():"";
+    const entry={lot:get("lot"),propertyAddress:get("propertyAddress"),ownerName:get("ownerName"),ownerAddress:get("ownerAddress"),residentName:get("residentName"),rented:false};
+    const rv=parseRented(get("rented"));
+    if(rv===null){errors.push({row:r+1,reason:"Renter value \""+get("rented")+"\" not understood (use yes/no) — imported as not rented"});}
+    else entry.rented=rv;
+    if(!entry.lot&&!entry.propertyAddress){errors.push({row:r+1,reason:"No lot number and no property address — row skipped"});continue;}
+    entries.push(entry);
+  }
+  return{entries,errors,mapping};
+}
+function addressBookSearch(entries,q){
+  const terms=String(q||"").toLowerCase().split(/\s+/).filter(Boolean);
+  if(!terms.length)return entries.slice();
+  return entries.filter(e=>{
+    const hay=[e.lot,e.propertyAddress,e.ownerName,e.ownerAddress,e.residentName].join(" ").toLowerCase();
+    return terms.every(t=>hay.includes(t));
+  });
+}
+function entryToNoticeFields(e){
+  return{lot:e.lot||"",propertyAddress:e.propertyAddress||"",ownerName:e.ownerName||"",ownerAddress:e.ownerAddress||"",rented:!!e.rented,residentName:e.residentName||""};
+}
+function csvCell(v){const t=String(v==null?"":v);return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;}
+function addressBookToCSV(entries){
+  const head=["lot","property_address","owner_name","owner_mailing","renter","resident_name"];
+  const lines=[head.join(",")];
+  entries.forEach(e=>lines.push([e.lot,e.propertyAddress,e.ownerName,e.ownerAddress,e.rented?"yes":"no",e.residentName].map(csvCell).join(",")));
+  return lines.join("\n")+"\n";
+}
+const SAMPLE_ADDRESS_CSV="lot,property_address,owner_name,owner_mailing,renter,resident_name\n"+
+"DEMO-1,\"1 Demo Palm Lane, Sunset Palms (fictional)\",\"Demo Owner One (fictional)\",\"PO Box 1, Example Town, AZ 00000\",no,\n"+
+"DEMO-2,\"2 Demo Palm Lane, Sunset Palms (fictional)\",\"Demo Owner Two (fictional)\",\"PO Box 2, Example Town, AZ 00000\",yes,\"Demo Resident (fictional)\"\n"+
+"DEMO-3,\"3 Demo Saguaro Court, Sunset Palms (fictional)\",\"Demo Owner Three (fictional)\",\"3 Demo Saguaro Court, Sunset Palms (fictional)\",no,\n";
+function demoAddressEntries(){return mapAddressRows(parseCSV(SAMPLE_ADDRESS_CSV)).entries.map(e=>Object.assign({},e,{demo:true}));}
+
+if(typeof module!=="undefined"&&module.exports){module.exports={parseCSV,mapAddressRows,parseRented,addressBookSearch,entryToNoticeFields,addressBookToCSV,SAMPLE_ADDRESS_CSV,demoAddressEntries,normalizeHeader,CODES,CONFIG,ES_CODES,DEFAULT_SETTINGS,letterLine,buildLetter,formatDate,noticeFromStop,batchLetters,envelopeLines,mailingLabels,parseAddress,sortByStreet,groupByStreet,repeatCounts,checkPlainEnglish,softenText,suggestCodesForKeywords,localizedCode};}
 
 if(typeof document!=="undefined"){
 const $=id=>document.getElementById(id);
-const LS={settings:"courtesyToolset.settings.v1",notices:"courtesyToolset.notices.v1",walk:"courtesyToolset.walk.v1"};
+const LS={settings:"courtesyToolset.settings.v1",notices:"courtesyToolset.notices.v1",walk:"courtesyToolset.walk.v1",addressBook:"courtesyToolset.addressBook.v1"};
 function lsGet(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 let settings=Object.assign({},DEFAULT_SETTINGS,lsGet(LS.settings,{}));
 let notices=lsGet(LS.notices,[]);
 let walkQueue=lsGet(LS.walk,[]);
+let addressBook=lsGet(LS.addressBook,[]);
+let walkEntry=null,abEditId=null,abPendingImport=null;
 let current={id:null,code:null};
 let topic="All";
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
@@ -559,6 +724,7 @@ function showPanel(name){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.panel===name?"true":"false"));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
   if(name==="batch"&&typeof renderBatch==="function")renderBatch();
+  if(name==="addresses"&&typeof renderAddressBook==="function")renderAddressBook();
   window.scrollTo({top:0});
 }
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showPanel(t.dataset.panel));
@@ -640,6 +806,10 @@ function loadCondition(c,extra){
   $("fIncludeCode").checked=true;
   if(extra){
     if(extra.propertyAddress)$("fProperty").value=extra.propertyAddress;
+    if(extra.lot!==undefined)$("fLot").value=extra.lot||"";
+    if(extra.ownerName!==undefined)$("fOwner").value=extra.ownerName||"";
+    if(extra.ownerAddress!==undefined)$("fOwnerAddr").value=extra.ownerAddress||"";
+    if(extra.rented!==undefined)$("fRented").checked=!!extra.rented;
     if(extra.notes)$("fNotes").value=extra.notes;
   }
   updateLetter();
@@ -657,6 +827,8 @@ function readNotice(){
     ownerName:$("fOwner").value.trim(),
     ownerAddress:$("fOwnerAddr").value.trim(),
     propertyAddress:$("fProperty").value.trim(),
+    lot:$("fLot").value.trim(),
+    includeLot:$("fIncludeLot").checked,
     rented:$("fRented").checked,
     sender:$("fSender").value,
     condition:$("fCondition").value.trim(),
@@ -672,8 +844,8 @@ function updateLetter(){
     ?"Code line: "+letterLine(current.code,prefs.lang)
     :"No code picked yet — the letter works fine without one.";
 }
-["fCondition","fDate","fOwner","fOwnerAddr","fProperty","fNotes"].forEach(id=>$(id).addEventListener("input",updateLetter));
-["fRented","fSender","fIncludeCode"].forEach(id=>$(id).addEventListener("change",updateLetter));
+["fCondition","fDate","fOwner","fOwnerAddr","fProperty","fLot","fNotes"].forEach(id=>$(id).addEventListener("input",updateLetter));
+["fRented","fSender","fIncludeCode","fIncludeLot"].forEach(id=>$(id).addEventListener("change",updateLetter));
 $("printBtn").onclick=()=>{
   $("printArea").innerHTML="";const pd=document.createElement("div");pd.className="print-letter";pd.textContent=buildLetter(readNotice(),settings,prefs.lang);$("printArea").appendChild(pd);
   window.print();
@@ -698,8 +870,8 @@ $("saveNotice").onclick=()=>{
 };
 $("newNotice").onclick=()=>{
   current={id:null,code:null};
-  ["fCondition","fOwner","fOwnerAddr","fProperty","fNotes"].forEach(id=>$(id).value="");
-  $("fRented").checked=false;$("fIncludeCode").checked=true;
+  ["fCondition","fOwner","fOwnerAddr","fProperty","fLot","fAddrSearch","fNotes"].forEach(id=>$(id).value="");$("builderAddrResults").innerHTML="";
+  $("fRented").checked=false;$("fIncludeCode").checked=true;$("fIncludeLot").checked=true;
   $("fDate").value=new Date().toISOString().slice(0,10);
   updateLetter();toast("New notice started");
 };
@@ -724,14 +896,16 @@ function renderChecklist(){
       add.onclick=()=>{
         const addr=$("walkAddress").value.trim();
         if(!addr){toast("Type the stop's address first");$("walkAddress").focus();return;}
-        walkQueue.push({address:addr,notes:$("walkNotes").value.trim(),codeIndex:CODES.indexOf(c),addedAt:new Date().toISOString()});
+        const stop={address:addr,lot:$("walkLot").value.trim(),notes:$("walkNotes").value.trim(),codeIndex:CODES.indexOf(c),addedAt:new Date().toISOString()};
+        if(walkEntry&&walkEntry.propertyAddress===addr){stop.ownerName=walkEntry.ownerName;stop.ownerAddress=walkEntry.ownerAddress;stop.rented=walkEntry.rented;if(!stop.lot)stop.lot=walkEntry.lot;}
+        walkQueue.push(stop);
         lsSet(LS.walk,walkQueue);renderQueue();
-        $("walkAddress").value="";$("walkNotes").value="";
+        $("walkAddress").value="";$("walkLot").value="";$("walkNotes").value="";walkEntry=null;$("walkAddrSuggest").innerHTML="";
         toast("Stop queued — "+walkQueue.length+" on this walk");
       };
       const start=document.createElement("button");start.className="act";start.textContent=t("startNotice");
       start.onclick=()=>{
-        loadCondition(c,{propertyAddress:$("walkAddress").value.trim(),notes:$("walkNotes").value.trim()});
+        loadCondition(c,Object.assign({propertyAddress:$("walkAddress").value.trim(),lot:$("walkLot").value.trim(),notes:$("walkNotes").value.trim()},walkEntry&&walkEntry.propertyAddress===$("walkAddress").value.trim()?entryToNoticeFields(walkEntry):{}));
         showPanel("builder");
       };
       row.appendChild(add);row.appendChild(start);
@@ -747,12 +921,12 @@ function renderQueue(){
   walkQueue.forEach((stop,i)=>{
     const c=CODES[stop.codeIndex];
     const b=document.createElement("button");b.className="queueitem";
-    const title=document.createElement("b");title.textContent=stop.address;
+    const title=document.createElement("b");title.textContent=stop.address+(stop.lot?" · Lot "+stop.lot:"");
     const sub=document.createElement("span");
     sub.textContent=(c?"§ "+c.section+" — "+c.title:"Condition")+(stop.notes?" · "+stop.notes:"")+" — tap to build its letter";
     b.appendChild(title);b.appendChild(sub);
     b.onclick=()=>{
-      if(c)loadCondition(c,{propertyAddress:stop.address,notes:stop.notes});
+      if(c)loadCondition(c,{propertyAddress:stop.address,lot:stop.lot||"",ownerName:stop.ownerName||"",ownerAddress:stop.ownerAddress||"",rented:!!stop.rented,notes:stop.notes});
       showPanel("builder");
     };
     box.appendChild(b);
@@ -774,7 +948,7 @@ function renderSaved(){
     const title=document.createElement("b");
     title.textContent=(n.propertyAddress||n.ownerName||"Untitled notice")+" — "+formatDate(n.date);
     const sub=document.createElement("span");
-    sub.textContent=(n.code?"§ "+n.code.section+" "+n.code.title+" · ":"No code line · ")+(n.rented?"Rented copy · ":"")+"tap to reopen";
+    sub.textContent=(n.lot?"Lot "+n.lot+" · ":"")+(n.code?"§ "+n.code.section+" "+n.code.title+" · ":"No code line · ")+(n.rented?"Rented copy · ":"")+"tap to reopen";
     b.appendChild(title);b.appendChild(sub);
     b.onclick=()=>openNotice(n);
     const del=document.createElement("button");del.className="act danger";del.textContent="Delete this draft";
@@ -792,6 +966,8 @@ function openNotice(n){
   $("fOwner").value=n.ownerName||"";
   $("fOwnerAddr").value=n.ownerAddress||"";
   $("fProperty").value=n.propertyAddress||"";
+  $("fLot").value=n.lot||"";
+  $("fIncludeLot").checked=n.includeLot!==false;
   $("fRented").checked=!!n.rented;
   $("fSender").value=n.sender||"A";
   $("fCondition").value=n.condition||"";
@@ -828,9 +1004,9 @@ $("importFile").addEventListener("change",e=>{
   });
 });
 $("clearAll").onclick=()=>{
-  if(!confirm("Clear ALL saved notices, the walk queue, and settings from this device? This cannot be undone."))return;
+  if(!confirm("Clear saved notices, the walk queue, and settings from this device? The address book is kept (clear it separately). This cannot be undone."))return;
   notices=[];walkQueue=[];settings=Object.assign({},DEFAULT_SETTINGS);
-  Object.values(LS).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  [LS.notices,LS.walk,LS.settings].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
   current={id:null,code:null};
   renderSaved();renderQueue();fillSettings();updateLetter();
   toast("All data cleared from this device");
@@ -869,7 +1045,7 @@ $("resetSettings").onclick=()=>{
 /* ---- Preferences: language + large print (persisted) ---- */
 let prefs=Object.assign({lang:"en",large:false},lsGet("courtesyToolset.prefs.v1",{}));
 const STRINGS={
-en:{tabSearch:"Code Search",tabBuilder:"Notice Builder",tabWalk:"Walk Checklist",tabSaved:"Saved Notices",tabBatch:"Batch & Streets",tabPhoto:"Photo Assist",tabChecker:"Plain English",tabHelp:"How to Use",tabSettings:"Settings",
+en:{tabAddresses:"Address Book",lotNumber:"Lot number (optional)",includeLot:"Show lot line in the letter address block",addrQuickSearch:"Address book lookup (lot, address, or owner)",addrTitle:"Local address book",addrPrivacy:"Private by design: the address book lives only in this browser on this device and never leaves it. The public app ships empty — your team loads its own list here. Nothing is uploaded, synced, or tracked.",addrExportWarn:"Heads up: an exported address book contains lot numbers, owner names, and addresses. Treat it like a sheet of paper with addresses on it — only share it with team members who need it.",addrSearch:"Search by lot, address, or owner — tap a result to fill the Notice Builder",addrImportTitle:"Import a CSV list",tabSearch:"Code Search",tabBuilder:"Notice Builder",tabWalk:"Walk Checklist",tabSaved:"Saved Notices",tabBatch:"Batch & Streets",tabPhoto:"Photo Assist",tabChecker:"Plain English",tabHelp:"How to Use",tabSettings:"Settings",
 appSub:"Find a confirmed Glendale city rule, build a friendly courtesy letter, and keep a walk list — all on this device. A courtesy note is not a violation notice, and no fine follows from it.",
 langBtn:"Español",largeBtn:"Large print",largeOn:"Large print: on",
 batchTitle:"Batch letters, labels & street route",batchHint:"Built from saved drafts plus queued walk stops, on this device only. Walk stops have no owner name yet — fill that in before mailing, or address them to “Resident.”",
@@ -894,7 +1070,7 @@ repeat:"saved draft(s) at this address",noBatch:"Nothing to batch yet — save a
 confirmSuggestion:"Confirm — build notice with this",suggested:"Suggested (confirm before use):",noSuggestion:"No confirmed condition matches those keywords. Try Code Search.",
 photoAttached:"Photo attached — it will be saved with the next draft, never printed.",endpointBlank:"Endpoint is blank, so nothing was sent. The keyword picker above works fully offline.",
 checkerOk:"Looks friendly and readable. Still give it a human read before sending.",useCondition:"Condition text updated in the Notice Builder."},
-es:{tabSearch:"Buscar códigos",tabBuilder:"Crear aviso",tabWalk:"Lista de caminata",tabSaved:"Avisos guardados",tabBatch:"Lote y calles",tabPhoto:"Ayuda con foto",tabChecker:"Lenguaje sencillo",tabHelp:"Cómo usar",tabSettings:"Ajustes",
+es:{tabAddresses:"Libreta de direcciones",lotNumber:"Número de lote (opcional)",includeLot:"Mostrar la línea del lote en el bloque de dirección de la carta",addrQuickSearch:"Buscar en la libreta (lote, dirección o propietario)",addrTitle:"Libreta local de direcciones",addrPrivacy:"Privado por diseño: la libreta vive solo en este navegador en este dispositivo y nunca sale de él. La aplicación pública viene vacía — su equipo carga su propia lista aquí. Nada se sube, sincroniza ni rastrea.",addrExportWarn:"Atención: una libreta exportada contiene números de lote, nombres de propietarios y direcciones. Trátela como una hoja de papel con direcciones — compártala solo con miembros del equipo que la necesiten.",addrSearch:"Busque por lote, dirección o propietario — toque un resultado para llenar Crear aviso",addrImportTitle:"Importar una lista CSV",tabSearch:"Buscar códigos",tabBuilder:"Crear aviso",tabWalk:"Lista de caminata",tabSaved:"Avisos guardados",tabBatch:"Lote y calles",tabPhoto:"Ayuda con foto",tabChecker:"Lenguaje sencillo",tabHelp:"Cómo usar",tabSettings:"Ajustes",
 appSub:"Encuentre una regla confirmada de la Ciudad de Glendale, cree una carta amistosa de cortesía y mantenga una lista de caminata — todo en este dispositivo. Una nota de cortesía no es un aviso de infracción, y ninguna multa resulta de ella.",
 langBtn:"English",largeBtn:"Letra grande",largeOn:"Letra grande: activada",
 batchTitle:"Cartas en lote, etiquetas y ruta por calle",batchHint:"Creado desde borradores guardados y paradas en cola, solo en este dispositivo. Las paradas aún no tienen nombre del propietario — complételo antes de enviar, o diríjalas a “Residente”.",
@@ -928,7 +1104,7 @@ function applyPrefs(){
   $("largeBtn").textContent=prefs.large?t("largeOn"):t("largeBtn");
   try{localStorage.setItem("courtesyToolset.prefs.v1",JSON.stringify(prefs));}catch(e){}
 }
-$("langBtn").onclick=()=>{prefs.lang=prefs.lang==="es"?"en":"es";applyPrefs();renderSearch();renderChecklist();renderQueue();renderSaved();renderBatch();updateLetter();};
+$("langBtn").onclick=()=>{prefs.lang=prefs.lang==="es"?"en":"es";applyPrefs();renderSearch();renderChecklist();renderQueue();renderSaved();renderBatch();renderAddressBook();updateLetter();};
 $("largeBtn").onclick=()=>{prefs.large=!prefs.large;applyPrefs();};
 
 /* ---- Batch & street view ---- */
@@ -941,7 +1117,7 @@ function renderBatch(){
   $("batchCount").textContent=list.length?list.length+" "+t("batchCount"):t("noBatch");
   const counts=repeatCounts(notices);
   const items=walkQueue.map(s=>({address:s.address,label:(CODES[s.codeIndex]?"§ "+CODES[s.codeIndex].section+" — "+localizedCode(CODES[s.codeIndex],prefs.lang).title:"")}))
-    .concat(notices.map(n=>({address:n.propertyAddress||"",label:n.code?"§ "+n.code.section+" — "+localizedCode(n.code,prefs.lang).title:""})))
+    .concat(notices.map(n=>({address:n.propertyAddress||"",label:(n.lot?"Lot "+n.lot+" · ":"")+(n.code?"§ "+n.code.section+" — "+localizedCode(n.code,prefs.lang).title:"")})))
     .filter(x=>x.address);
   const box=$("streetView");box.innerHTML="";
   groupByStreet(items).forEach(g=>{
@@ -1052,6 +1228,174 @@ $("ollamaBtn").onclick=async()=>{
   }catch(err){$("ollamaResult").textContent="Could not reach that Ollama endpoint. The offline checker above still works.";}
 };
 
+
+/* ---- Local address book UI (device-only) ---- */
+function saveAddressBook(){lsSet(LS.addressBook,addressBook);}
+function entryLabel(e){return (e.lot?"Lot "+e.lot+" · ":"")+(e.propertyAddress||"(no property address)");}
+function applyEntryToBuilder(e){
+  const f=entryToNoticeFields(e);
+  $("fLot").value=f.lot;$("fProperty").value=f.propertyAddress;
+  $("fOwner").value=f.ownerName;$("fOwnerAddr").value=f.ownerAddress;
+  $("fRented").checked=f.rented;updateLetter();
+}
+function addrResultButtons(box,entries,onPick){
+  box.innerHTML="";
+  entries.slice(0,8).forEach(e=>{
+    const b=document.createElement("button");b.className="queueitem";b.type="button";
+    const title=document.createElement("b");title.textContent=entryLabel(e)+(e.demo?" · DEMO":"");
+    const sub=document.createElement("span");
+    sub.textContent=[e.ownerName,e.rented?"Rented":"",e.residentName].filter(Boolean).join(" · ")||"Tap to use";
+    b.appendChild(title);b.appendChild(sub);
+    b.onclick=()=>onPick(e);
+    box.appendChild(b);
+  });
+}
+$("fAddrSearch").addEventListener("input",()=>{
+  const q=$("fAddrSearch").value.trim();
+  if(!q){$("builderAddrResults").innerHTML="";return;}
+  addrResultButtons($("builderAddrResults"),addressBookSearch(addressBook,q),e=>{
+    applyEntryToBuilder(e);$("builderAddrResults").innerHTML="";toast("Filled from address book — "+entryLabel(e));
+  });
+});
+function renderWalkSuggest(){
+  const q=($("walkLot").value.trim()||$("walkAddress").value.trim());
+  if(!q||!addressBook.length){$("walkAddrSuggest").innerHTML="";return;}
+  addrResultButtons($("walkAddrSuggest"),addressBookSearch(addressBook,q),e=>{
+    walkEntry=e;$("walkAddress").value=e.propertyAddress;$("walkLot").value=e.lot||"";
+    $("walkAddrSuggest").innerHTML="";toast("Matched "+entryLabel(e));
+  });
+}
+$("walkAddress").addEventListener("input",()=>{walkEntry=null;renderWalkSuggest();});
+$("walkLot").addEventListener("input",renderWalkSuggest);
+function renderAddressBook(){
+  const q=$("abSearch").value.trim();
+  const list=addressBookSearch(addressBook,q);
+  $("abCount").textContent=addressBook.length?list.length+" of "+addressBook.length+" entries on this device":"";
+  $("abEmpty").hidden=addressBook.length>0;
+  const box=$("abList");box.innerHTML="";
+  list.slice(0,100).forEach(e=>{
+    const wrap=document.createElement("div");
+    const b=document.createElement("button");b.className="saveditem";b.type="button";
+    const title=document.createElement("b");title.textContent=entryLabel(e)+(e.demo?" · DEMO (fictional)":"");
+    const sub=document.createElement("span");
+    sub.textContent=[e.ownerName,e.ownerAddress,e.rented?"Rented"+(e.residentName?" · "+e.residentName:""):""].filter(Boolean).join(" · ")+" — tap to fill Notice Builder";
+    b.appendChild(title);b.appendChild(sub);
+    b.onclick=()=>{applyEntryToBuilder(e);showPanel("builder");toast("Filled from address book — "+entryLabel(e));};
+    const row=document.createElement("div");row.className="btnrow";row.style.marginBottom="14px";
+    const edit=document.createElement("button");edit.className="act secondary";edit.type="button";edit.textContent="Edit";
+    edit.onclick=()=>{
+      abEditId=e.id;$("abFormTitle").textContent="Edit entry — "+entryLabel(e);
+      $("abLot").value=e.lot||"";$("abProperty").value=e.propertyAddress||"";
+      $("abOwner").value=e.ownerName||"";$("abMailing").value=e.ownerAddress||"";
+      $("abResident").value=e.residentName||"";$("abRented").checked=!!e.rented;
+      $("abCancelEditBtn").hidden=false;$("abLot").focus();
+    };
+    const del=document.createElement("button");del.className="act danger";del.type="button";del.textContent="Delete";
+    del.onclick=()=>{if(!confirm("Delete "+entryLabel(e)+" from this device?"))return;
+      addressBook=addressBook.filter(x=>x.id!==e.id);saveAddressBook();renderAddressBook();toast("Entry deleted");};
+    row.appendChild(edit);row.appendChild(del);
+    wrap.appendChild(b);wrap.appendChild(row);box.appendChild(wrap);
+  });
+  if(list.length>100){const p=document.createElement("p");p.className="hint";p.textContent="Showing first 100 — search to narrow.";box.appendChild(p);}
+}
+$("abSearch").addEventListener("input",renderAddressBook);
+function clearAbForm(){
+  abEditId=null;$("abFormTitle").textContent="Add an entry by hand";
+  ["abLot","abProperty","abOwner","abMailing","abResident"].forEach(id=>$(id).value="");
+  $("abRented").checked=false;$("abCancelEditBtn").hidden=true;
+}
+$("abCancelEditBtn").onclick=clearAbForm;
+$("abSaveBtn").onclick=()=>{
+  const e={lot:$("abLot").value.trim(),propertyAddress:$("abProperty").value.trim(),
+    ownerName:$("abOwner").value.trim(),ownerAddress:$("abMailing").value.trim(),
+    residentName:$("abResident").value.trim(),rented:$("abRented").checked};
+  if(!e.lot&&!e.propertyAddress){toast("Add at least a lot number or a property address");return;}
+  if(abEditId){const i=addressBook.findIndex(x=>x.id===abEditId);
+    if(i>=0)addressBook[i]=Object.assign({},addressBook[i],e,{demo:false});}
+  else{e.id="a"+Date.now()+"-"+addressBook.length;addressBook.unshift(e);}
+  saveAddressBook();clearAbForm();renderAddressBook();toast("Entry saved on this device");
+};
+function downloadText(name,text,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$("abSampleBtn").onclick=()=>{downloadText("address-book-sample-DEMO.csv",SAMPLE_ADDRESS_CSV,"text/csv");toast("Sample CSV downloaded — fictional DEMO rows only");};
+$("abDemoBtn").onclick=()=>{
+  const demo=demoAddressEntries().filter(d=>!addressBook.some(e=>e.demo&&e.lot===d.lot));
+  demo.forEach((d,i)=>{d.id="demo-"+d.lot;addressBook.push(d);});
+  saveAddressBook();renderAddressBook();toast(demo.length?demo.length+" DEMO entries loaded (fictional, removable)":"DEMO entries already loaded");
+};
+$("abRemoveDemoBtn").onclick=()=>{
+  const before=addressBook.length;
+  addressBook=addressBook.filter(e=>!e.demo);saveAddressBook();renderAddressBook();
+  toast(before-addressBook.length?("Removed "+(before-addressBook.length)+" DEMO entries"):"No DEMO entries to remove");
+};
+$("abImportBtn").onclick=()=>$("abImportFile").click();
+$("abImportFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(text=>{
+    let result;
+    try{
+      if(/\.json$/i.test(f.name)||text.trim().startsWith("{")||text.trim().startsWith("[")){
+        const data=JSON.parse(text);
+        const list=Array.isArray(data)?data:(data.addressBook||data.entries);
+        if(!Array.isArray(list))throw new Error("bad json");
+        const entries=[],errors=[];
+        list.forEach((x,i)=>{
+          if(!x||typeof x!=="object"){errors.push({row:i+1,reason:"Not an entry object — skipped"});return;}
+          const en={lot:String(x.lot||"").trim(),propertyAddress:String(x.propertyAddress||x.address||"").trim(),
+            ownerName:String(x.ownerName||x.owner||"").trim(),ownerAddress:String(x.ownerAddress||x.mailingAddress||"").trim(),
+            residentName:String(x.residentName||"").trim(),rented:!!x.rented};
+          if(!en.lot&&!en.propertyAddress){errors.push({row:i+1,reason:"No lot and no property address — skipped"});return;}
+          entries.push(en);
+        });
+        result={entries,errors,mapping:{json:"address book JSON"}};
+      }else result=mapAddressRows(parseCSV(text));
+    }catch(err){toast("That file could not be read as CSV/JSON");e.target.value="";return;}
+    abPendingImport=result.entries;
+    const box=$("abImportPreview");box.innerHTML="";
+    const h=document.createElement("h3");h.textContent="Import preview — nothing saved yet";box.appendChild(h);
+    const map=document.createElement("p");map.className="hint";
+    map.textContent="Column mapping: "+Object.entries(result.mapping).map(([k,v])=>k+" ← column "+(typeof v==="number"?v+1:v)).join(", ");
+    box.appendChild(map);
+    const cnt=document.createElement("p");
+    cnt.textContent=result.entries.length+" row(s) ready to import"+(result.errors.length?(", "+result.errors.length+" problem row(s) below"):"")+".";
+    box.appendChild(cnt);
+    result.entries.slice(0,5).forEach(en=>{const p=document.createElement("p");p.className="hint";
+      p.textContent="• "+entryLabel(en)+(en.ownerName?" · "+en.ownerName:"")+(en.rented?" · Rented":"");box.appendChild(p);});
+    result.errors.slice(0,20).forEach(er=>{const p=document.createElement("p");p.className="warn";
+      p.textContent="Row "+er.row+": "+er.reason;box.appendChild(p);});
+    const row=document.createElement("div");row.className="btnrow";
+    const ok=document.createElement("button");ok.className="act";ok.type="button";
+    ok.textContent="Import "+result.entries.length+" entries to this device";ok.disabled=!result.entries.length;
+    ok.onclick=()=>{
+      abPendingImport.forEach((en,i)=>{en.id="a"+Date.now()+"-"+i;addressBook.push(en);});
+      const n=abPendingImport.length;abPendingImport=null;box.innerHTML="";
+      saveAddressBook();renderAddressBook();toast("Imported "+n+" entries — stored on this device only");
+    };
+    const cancel=document.createElement("button");cancel.className="act secondary";cancel.type="button";cancel.textContent="Cancel import";
+    cancel.onclick=()=>{abPendingImport=null;box.innerHTML="";toast("Import cancelled — nothing saved");};
+    row.appendChild(ok);row.appendChild(cancel);box.appendChild(row);
+    e.target.value="";
+  });
+});
+$("abExportJsonBtn").onclick=()=>{
+  if(!addressBook.length){toast("Address book is empty");return;}
+  if(!confirm("This file will contain lot numbers, owner names, and addresses. Only share it with team members who need it. Export anyway?"))return;
+  downloadText("address-book-export.json",JSON.stringify({exportedAt:new Date().toISOString(),addressBook},null,2),"application/json");
+};
+$("abExportCsvBtn").onclick=()=>{
+  if(!addressBook.length){toast("Address book is empty");return;}
+  if(!confirm("This file will contain lot numbers, owner names, and addresses. Only share it with team members who need it. Export anyway?"))return;
+  downloadText("address-book-export.csv",addressBookToCSV(addressBook),"text/csv");
+};
+$("abClearBtn").onclick=()=>{
+  if(!addressBook.length){toast("Address book is already empty");return;}
+  if(!confirm("Clear the whole address book ("+addressBook.length+" entries) from this device? Saved notices and the walk queue are NOT touched. This cannot be undone."))return;
+  addressBook=[];saveAddressBook();renderAddressBook();toast("Address book cleared from this device");
+};
+
 /* ---- PWA: register service worker only when hosted over http(s) ---- */
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register("sw.js").then(reg=>{
@@ -1072,7 +1416,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
 
 /* ---- Init ---- */
 $("fDate").value=new Date().toISOString().slice(0,10);
-applyPrefs();renderSearch();renderCondPick();renderBatch();renderChecklist();renderQueue();renderSaved();fillSettings();updateLetter();
+applyPrefs();renderSearch();renderCondPick();renderBatch();renderChecklist();renderQueue();renderSaved();renderAddressBook();fillSettings();updateLetter();
 }
 </script>
 </body>
